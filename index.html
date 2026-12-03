@@ -19,6 +19,8 @@ body{font-family:'EB Garamond',Georgia,serif;font-size:1.05rem;line-height:1.4;b
 #sb:hover,#sb.open{width:12rem;box-shadow:4px 0 16px rgba(0,0,0,.3)}
 .nv{display:flex;align-items:center;gap:.7rem;padding:.55rem .75rem;width:100%;white-space:nowrap;text-align:left;color:inherit;border-left:3px solid transparent}
 .nv svg{flex:none}.nv:hover{background:rgba(255,255,255,.1)}.nv.act{background:rgba(224,182,87,.18);border-left-color:#e0b657}
+#sb.hidden{display:none!important}
+#ub{display:flex;justify-content:flex-end;align-items:center;gap:.5rem;padding:.45rem .75rem 0}#ub.hidden{display:none}
 #wrap.has{margin-left:2.7rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.8rem}
 .ib{display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:.45rem;border:1px solid var(--em);color:var(--em);background:transparent;cursor:pointer;flex:none}
@@ -49,6 +51,7 @@ table.tb{width:100%;font-size:.95rem}.tb th{text-align:left;padding:.25rem .4rem
 <nav id="sb" class="noprint hidden" aria-label="Menu utama"></nav>
 <div id="wrap">
  <div id="demo" class="noprint hidden text-center text-xs py-0.5" style="background:var(--card);border-bottom:1px solid var(--line);color:var(--mute)">Mode demo, data hanya di memori. PIN admin: admin. Kelas X-A: wali 1111, muhafizh 2222, musyrif 3333.</div>
+ <div id="ub" class="noprint hidden"></div>
  <main id="app" class="p-3 md:p-4"></main>
 </div>
 <div id="toast" class="noprint fixed bottom-4 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-lg hidden z-50" style="background:var(--em);color:var(--btnt);border:1px solid var(--gold)"></div>
@@ -69,14 +72,14 @@ moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',out:'<path d="M9
 in:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',back:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
 wand:'<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5"/>',
 clip:'<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 13l2 2 4-4"/>',
-file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',check:'<path d="M20 6L9 17l-5-5"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'};
+file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',check:'<path d="M20 6L9 17l-5-5"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',sheet:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>'};
 const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const ib=(i,fn,t,c='')=>`<button type="button" class="ib ${c}" onclick="${fn}" title="${t}" aria-label="${t}">${ic(i)}</button>`;
 const ibs=(i,t,c='p')=>`<button class="ib ${c}" title="${t}" aria-label="${t}">${ic(i)}</button>`;
-const pg=(t,a='')=>`<div class="flex items-center justify-between gap-2 mb-2"><h2 class="text-xl font-bold" style="color:var(--em)">${t}</h2><div class="flex items-center gap-1.5"><span class="hidden md:inline text-mute text-sm mr-2">${esc(S.cfg.nama)}</span>${a}</div></div>`;
+const pg=(t,a='')=>`<div class="flex items-center justify-between gap-2 mb-2"><h2 class="text-xl font-bold" style="color:var(--em)">${t}</h2><div class="flex items-center gap-1.5">${a}</div></div>`;
 
 const PIHAK={
- wali:{n:'Wali Kelas',a:'Akademik & Sikap di Kelas',ph:'Contoh: peningkatan pesat di mapel Fiqih, nilai ASTS 85.',ind:[['nilai','Capaian nilai akademik'],['aktif','Keaktifan dan semangat belajar'],['sikap','Sikap dan adab di kelas']]},
+ wali:{n:'Wali Kelas',a:'Akademik & Sikap di Kelas',ph:'Contoh: peningkatan pesat di mapel Fiqih dan nilai ASTS 85',ind:[['nilai','Capaian nilai akademik'],['aktif','Keaktifan dan semangat belajar'],['sikap','Sikap dan adab di kelas']]},
  hafizh:{n:'Muhafizh Halqoh',a:'Tahfizh & Murajaah',ph:'Contoh: tambahan hafalan 2 juz.',ind:[['hafal','Penambahan hafalan'],['tajwid','Kualitas tajwid'],['muraj','Konsistensi murajaah']]},
  musyrif:{n:'Musyrif Kamar',a:'Ibadah, Adab & Kemandirian',ph:'Contoh: shalat berjamaah hadir 95 persen.',ind:[['jamaah','Shalat berjamaah tepat waktu'],['bersih','Kebersihan dan kerapian'],['mandiri','Kemandirian'],['bahasa','Penggunaan bahasa resmi']]}
 };
@@ -115,24 +118,34 @@ function api(fn,...a){if(SB.url)return sbCall(fn,a);return new Promise((ok,no)=>
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hidden'),2600)}
 function theme(){const d=document.documentElement.classList.toggle('dark');try{localStorage.setItem('st_theme',d?'d':'l')}catch(e){}}
-function logout(){Object.assign(S,{user:null,view:'login',adm:false,sel:null});render()}
+function logout(){
+ Object.assign(S,{user:null,view:'login',adm:false,sel:null,q:'',qd:'',fp:'',draft:[],edit:null,eS:null,pr:[],santri:[],entri:{},akun:[]});
+ $('#sb').classList.remove('open');render();scrollTo(0,0);
+ api('getInit').then(i=>{S.cfg=i.cfg;S.kelas=i.kelas;if(!S.user)render()}).catch(()=>{})}
+const chip=()=>`<span class="flex items-center gap-1.5 max-w-[16rem] sm:max-w-xs" title="Pengguna yang sedang masuk"><span style="color:var(--em)">${ic('user')}</span><span class="leading-tight min-w-0 text-right"><span class="block font-semibold truncate">${esc(S.user.nama||'Admin')}</span><span class="block text-xs text-mute truncate">${S.user.p=='admin'?'Administrator':PIHAK[S.user.p].n+' kelas '+esc(S.user.k)}</span></span></span>`;
 const tb=()=>`<button class="ib" onclick="theme()" title="Ganti tema terang atau gelap" aria-label="Ganti tema terang atau gelap"><span class="lm">${ic('moon')}</span><span class="dm">${ic('sun')}</span></button>`;
 
-function mkDesc(nama,p,r,dt){const f=(nama||'').split(' ')[0],s=[];
- PIHAK[p].ind.forEach(([k,t])=>{if(r[k]!==undefined&&r[k]!=='')s.push(t+' '+LV[+r[k]])});
+function mkDesc(nama,p,r,dt){const c=[];
+ PIHAK[p].ind.forEach(([k,t])=>{if(r[k]!==undefined&&r[k]!==''){const v=+r[k];c.push({v,s:t.toLowerCase()+' '+(v==2?'cukup baik':v==3?'masih perlu ditingkatkan':LV[v])})}});
  dt=(dt||'').trim().replace(/[.\s]+$/,'');
- if(!s.length&&!dt)return'';
- return 'Ananda '+f+(s.length?': '+s.join('; ')+'.':'.')+(dt?' '+dt[0].toUpperCase()+dt.slice(1)+'.':'')}
+ let o='';
+ c.forEach((x,i)=>{o+=(i==0?'':(x.v>1&&c[i-1].v<2)?' namun ':(x.v<2&&c[i-1].v>1)?' sedangkan ':' serta ')+x.s});
+ if(o)o=o[0].toUpperCase()+o.slice(1)+'.';
+ if(dt)o+=(o?' Hal ini ditunjukkan oleh ':'')+(o?dt[0].toLowerCase()+dt.slice(1):dt[0].toUpperCase()+dt.slice(1))+'.';
+ return o}
 
 /* ---------- Kerangka: sidebar auto-hide + render ---------- */
 function menus(){const p=S.user.p;return p=='admin'?[['a_data','db','Data santri'],['a_akun','users','Akun pengisi'],['a_ident','inst','Identitas dan titimangsa']]:p=='wali'?[['fill','clip','Isi portofolio'],['status','list','Keterisian catatan'],['cetakK','printer','Cetak satu kelas']]:[['fill','clip','Isi portofolio']]}
 function go(k){$('#sb').classList.remove('open');if(k=='cetakK')return goPrint(S.santri.map(x=>x.nis),'fill');S.view=k;render()}
-function render(){const u=S.user,sb=$('#sb');
- sb.classList.toggle('hidden',!u);$('#wrap').classList.toggle('has',!!u);
- if(u)sb.innerHTML=`<button class="nv" onclick="$('#sb').classList.toggle('open')" title="Menu" aria-label="Menu" style="padding:.7rem .75rem">${ic('menu')}<span class="font-bold text-lg">Santri Talk</span></button><div class="rule"></div>
+function render(){const u=S.user,sb=$('#sb'),ub=$('#ub');
+ if(!u)S.view='login';
+ sb.classList.toggle('hidden',!u);sb.hidden=!u;sb.style.display=u?'':'none';if(!u)sb.classList.remove('open');
+ $('#wrap').classList.toggle('has',!!u);
+ ub.classList.toggle('hidden',!u);ub.innerHTML=u?chip():'';
+ if(!u)sb.innerHTML='';else sb.innerHTML=`<button class="nv" onclick="$('#sb').classList.toggle('open')" title="Menu" aria-label="Menu" style="padding:.7rem .75rem">${ic('menu')}<span class="font-bold text-lg">Santri Talk</span></button><div class="rule"></div>
   ${menus().map(([k,i,t])=>`<button class="nv ${S.view==k?'act':''}" onclick="go('${k}')" title="${t}" aria-label="${t}">${ic(i)}<span>${t}</span></button>`).join('')}
   <div class="mt-auto"><button class="nv" onclick="theme()" title="Ganti tema" aria-label="Ganti tema"><span class="lm">${ic('moon')}</span><span class="dm">${ic('sun')}</span><span>Ganti tema</span></button>
-  <button class="nv" onclick="logout()" title="Keluar" aria-label="Keluar">${ic('out')}<span>Keluar${u.nama?': '+esc(u.nama):''}</span></button></div>`;
+  <button class="nv" onclick="logout()" title="Keluar" aria-label="Keluar">${ic('out')}<span>Keluar</span></button></div>`;
  $('#app').innerHTML='<div class="fade">'+({login:vLogin,fill:vFill,print:vPrint,status:vStatus,a_data:aData,a_akun:aAkun,a_ident:aIdent}[S.view])()+'</div>'}
 document.addEventListener('click',e=>{if(!e.target.closest('#sb'))$('#sb').classList.remove('open')});
 
@@ -179,7 +192,7 @@ function vForm(){const s=S.santri.find(x=>x.nis==S.sel),p=S.user.p,P=PIHAK[p],e=
  <div class="flex gap-1.5">${ibs('save','Simpan')}${p=='wali'?ib('eye',`goPrint(['${esc(s.nis)}'],'fill')`,'Pratinjau dan cetak'):''}</div></div><div class="rule"></div>
  <div class="grid lg:grid-cols-2 gap-x-6"><div><h4 class="font-semibold">Catatan observasi: ${P.a}</h4>
  ${P.ind.map(([k,t])=>`<div class="mt-2"><div class="text-sm">${t}</div><div class="flex flex-wrap gap-1.5 mt-0.5">${LB.map((v,i)=>`<label class="seg"><input type="radio" name="r_${k}" value="${i}" ${e.r&&e.r[k]==i?'checked':''}><span>${v}</span></label>`).join('')}</div></div>`).join('')}
- <label class="l" for="dt">Fakta / data observasi (opsional)</label><input id="dt" class="inp" placeholder="${esc(P.ph)}" value="${esc(e.data||'')}">
+ <label class="l" for="dt">Fakta atau data observasi (opsional)</label><input id="dt" class="inp" placeholder="${esc(P.ph)}" value="${esc(e.data||'')}">
  <div class="l">Deskripsi otomatis</div><div id="desc" class="p-2 rounded-lg italic" style="background:var(--bg);border:1px dashed var(--gold);min-height:3rem">${esc(e.desc||'')}</div></div>
  <div><label class="l" for="ps">Pesan penguat (apresiasi dan harapan)</label><textarea id="ps" rows="4" class="inp" placeholder="Tulis apresiasi dan harapan dengan kata-kata Anda sendiri.">${esc(e.pesan||'')}</textarea>
  <label class="l" for="ct">Catatan khusus / kejadian penting (jika ada)</label><textarea id="ct" rows="3" class="inp">${esc(e.catatan||'')}</textarea>
@@ -216,7 +229,7 @@ const refK=()=>{S.kelas=[...new Set([...S.santri.map(x=>x.kelas),...S.akun.map(a
 
 /* ---------- Admin: akun pengisi ---------- */
 function aAkun(){const e=S.akun.find(a=>a.id==S.edit)||{p:'wali',kelas:'',nama:'',pin:''},L=S.akun.filter(a=>!S.fp||a.p==S.fp);
- return pg('Akun pengisi',`${ib('wand','genAkun()','Buat akun dari nama di data santri (PIN acak)')}`)+
+ return pg('Akun pengisi',`${ib('down','tplA()','Unduh template akun')}<label class="ib cursor-pointer" title="Unggah template akun" aria-label="Unggah template akun">${ic('up')}<input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="uplA(this.files[0]);this.value=''"></label>${ib('sheet','exportA()','Ekspor akun ke Excel')}${ib('copy','copyAll()','Salin info login semua akun yang tampil')}${ib('wand','genAkun()','Buat akun dari nama di data santri (PIN acak)')}`)+
  `<form class="card mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-[12rem_10rem_1fr_9rem_auto] items-end" onsubmit="return saveA(event)">
   <div><label class="l" for="ap_p">Pihak</label><select id="ap_p" class="inp">${KEYS.map(p=>`<option value="${p}" ${e.p==p?'selected':''}>${PIHAK[p].n}</option>`).join('')}</select></div>
   <div><label class="l" for="ap_k">Kelas</label><input id="ap_k" class="inp" list="kl" required value="${esc(e.kelas)}"><datalist id="kl">${S.kelas.map(k=>`<option value="${esc(k)}">`).join('')}</datalist></div>
@@ -225,12 +238,39 @@ function aAkun(){const e=S.akun.find(a=>a.id==S.edit)||{p:'wali',kelas:'',nama:'
   <div class="flex gap-1.5">${ibs(S.edit?'save':'plus',S.edit?'Simpan perubahan akun':'Tambah akun')}${S.edit?ib('x','S.edit=null;render()','Batal ubah'):''}</div></form>
  <div class="card"><div class="flex items-center gap-2 mb-1"><label for="fp" class="text-sm">Tampilkan</label><select id="fp" class="inp" style="width:12rem" onchange="S.fp=this.value;render()"><option value="">Semua pihak</option>${KEYS.map(p=>`<option value="${p}" ${S.fp==p?'selected':''}>${PIHAK[p].n}</option>`).join('')}</select><span class="text-sm text-mute">${L.length} akun</span></div>
  <div class="overflow-auto" style="max-height:calc(100vh - 16rem)"><table class="tb"><thead><tr><th>Pihak</th><th>Kelas</th><th>Nama</th><th>PIN</th><th></th></tr></thead><tbody>
- ${L.map(a=>`<tr><td>${PIHAK[a.p].n}</td><td>${esc(a.kelas)}</td><td>${esc(a.nama)}</td><td>${esc(a.pin)||'••••'}</td><td class="text-right whitespace-nowrap">${ib('edit',`S.edit='${a.id}';render()`,'Ubah akun')} ${ib('trash',`delA('${a.id}')`,'Hapus akun','d')}</td></tr>`).join('')||'<tr><td colspan="5" class="text-mute">Belum ada akun.</td></tr>'}</tbody></table></div></div>`}
+ ${L.map(a=>`<tr><td>${PIHAK[a.p].n}</td><td>${esc(a.kelas)}</td><td>${esc(a.nama)}</td><td class="font-mono font-semibold">${a.pin?esc(a.pin):'<span class="text-mute" title="PIN tersimpan terenkripsi. Gunakan Reset PIN untuk membuat PIN baru yang bisa dibagikan.">••••</span>'}</td><td class="text-right whitespace-nowrap">${ib('copy',`copyA('${a.id}')`,'Salin info login untuk dibagikan')} ${ib('key',`resetPin('${a.id}')`,'Reset PIN (acak) lalu salin info login')} ${ib('edit',`S.edit='${a.id}';render()`,'Ubah akun')} ${ib('trash',`delA('${a.id}')`,'Hapus akun','d')}</td></tr>`).join('')||'<tr><td colspan="5" class="text-mute">Belum ada akun.</td></tr>'}</tbody></table></div></div>`}
 async function persistA(m){try{await api('saveAkun',S.user.tok,S.akun);refK();toast(m);render()}catch(x){toast(x.message||x)}}
 function saveA(e){e.preventDefault();const o={p:$('#ap_p').value,kelas:$('#ap_k').value.trim(),nama:$('#ap_n').value.trim(),pin:$('#ap_pin').value.trim()};
  if(S.edit){const a=S.akun.find(a=>a.id==S.edit);if(!o.pin)delete o.pin;Object.assign(a,o);S.edit=null}else S.akun.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),...o});
  persistA('Akun tersimpan.');return false}
+const LINK=()=>{try{return location.href.split('#')[0]}catch(e){return ''}};
+function shareTxt(a){return `*Santri Talk, ${S.cfg.nama||''}*\nPortofolio & Cermin Diri, Semester ${S.cfg.sem||''} TA ${S.cfg.ta||''}\n\nKelas: ${a.kelas}\nSebagai: ${PIHAK[a.p].n}\nNama: ${a.nama}\nPIN: ${a.pin}\n\nMasuk lewat: ${LINK()}\nPilih kelas, pilih \"${PIHAK[a.p].n}\", lalu masukkan PIN.`}
+async function clip(t){try{await navigator.clipboard.writeText(t);return 1}catch(e){try{const x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();const ok=document.execCommand('copy');x.remove();return ok}catch(e2){return 0}}}
+async function copyA(id){const a=S.akun.find(a=>a.id==id);if(!a)return;if(!a.pin)return toast('PIN belum diketahui (tersimpan terenkripsi). Klik Reset PIN untuk membuat PIN baru.');
+ toast(await clip(shareTxt(a))?'Info login disalin, siap ditempel ke WhatsApp.':'Gagal menyalin. Salin manual dari tabel.')}
+async function copyAll(){const L=S.akun.filter(a=>!S.fp||a.p==S.fp),k=L.filter(a=>a.pin);if(!k.length)return toast('Belum ada PIN yang bisa disalin. Gunakan Reset PIN atau impor template.');
+ const ok=await clip(k.map(shareTxt).join('\n\n------\n\n'));toast(ok?k.length+' info login disalin'+(k.length<L.length?' ('+(L.length-k.length)+' akun tanpa PIN dilewati)':'')+'.':'Gagal menyalin.')}
+async function resetPin(id){const a=S.akun.find(a=>a.id==id);if(!a||!confirm('Reset PIN '+a.nama+' ('+PIHAK[a.p].n+', '+a.kelas+')? PIN lama tidak berlaku lagi.'))return;
+ a.pin=rp();try{await api('saveAkun',S.user.tok,S.akun);refK();const ok=await clip(shareTxt(a));toast('PIN baru: '+a.pin+(ok?'. Info login disalin.':''));render()}catch(x){toast(x.message||x)}}
 function delA(id){if(!confirm('Hapus akun ini?'))return;S.akun=S.akun.filter(a=>a.id!=id);persistA('Akun dihapus.')}
+const AH=['Kelas','Pihak','Nama','PIN'],rp=()=>String(100000+Math.floor(Math.random()*900000));
+const PH2=s=>{s=String(s).toLowerCase();return s.includes('wali')?'wali':/muhaf|hafi|halq|tahfi/.test(s)?'hafizh':s.includes('musyrif')?'musyrif':''};
+function xl(rows,name,sheet){const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map(()=>({wch:22}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheet);return{wb,save:()=>XLSX.writeFile(wb,name)}}
+function tplA(){const x=xl([AH,['X-A','Wali Kelas','Ust. Ridwan','123456'],['X-A','Muhafizh Halqoh','Ust. Hamzah',''],['X-A','Musyrif Kamar','Ust. Yusuf','']],'Template_Akun_Pengisi.xlsx','Akun');
+ XLSX.utils.book_append_sheet(x.wb,XLSX.utils.aoa_to_sheet([['Petunjuk'],['Kolom Pihak diisi: Wali Kelas, Muhafizh Halqoh, atau Musyrif Kamar.'],['Kolom Kelas harus sama persis dengan kelas di data santri.'],['Kolom PIN dikosongkan: PIN 6 angka dibuat otomatis dan daftarnya terunduh.'],['Akun yang sudah ada (kelas, pihak, nama sama): PIN diganti jika kolom PIN diisi.']]),'Petunjuk');x.save()}
+function uplA(f){if(!f)return;const r=new FileReader();r.onload=e=>{try{
+ const wb=XLSX.read(e.target.result,{type:'array'}),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}).slice(1).filter(x=>String(x[0]).trim()||String(x[2]).trim());
+ const ok=[];let bad=0;a.forEach(x=>{const o={kelas:String(x[0]).trim(),p:PH2(x[1]),nama:String(x[2]).trim(),pin:String(x[3]).trim()};o.kelas&&o.p&&o.nama?ok.push(o):bad++});
+ if(!ok.length)return toast('Tidak ada baris akun yang valid.');
+ if(!confirm('Impor '+ok.length+' akun'+(bad?' ('+bad+' baris tidak valid dilewati)':'')+'?'))return;
+ const baru=[['Kelas','Pihak','Nama','PIN']];let n=0,u=0;
+ ok.forEach((o,i)=>{const a=S.akun.find(z=>z.p==o.p&&z.kelas==o.kelas&&z.nama==o.nama);
+  if(a){if(o.pin){a.pin=o.pin;u++}}else{const pin=o.pin||rp();S.akun.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)+i,p:o.p,kelas:o.kelas,nama:o.nama,pin});n++;if(!o.pin)baru.push([o.kelas,PIHAK[o.p].n,o.nama,pin])}});
+ if(baru.length>1)xl(baru,'Daftar_Akun_Baru.xlsx','Akun Baru').save();
+ persistA(n+' akun dibuat, '+u+' PIN diperbarui.'+(baru.length>1?' Daftar PIN otomatis terunduh.':''))}catch(x){toast('File tidak bisa dibaca.')}};r.readAsArrayBuffer(f)}
+function exportA(){if(!S.akun.length)return toast('Belum ada akun.');
+ xl([AH].concat(S.akun.map(a=>[a.kelas,PIHAK[a.p].n,a.nama,a.pin||''])),'Akun_Pengisi.xlsx','Akun').save();
+ if(!S.akun.some(a=>a.pin))toast('PIN tidak ikut diekspor karena disimpan terenkripsi.')}
 function genAkun(){let n=0;const baru=[['Kelas','Pihak','Nama','PIN']];S.santri.forEach(s=>KEYS.forEach(p=>{const nm=s[NAMA[p]];if(nm&&!S.akun.some(a=>a.p==p&&a.kelas==s.kelas&&a.nama==nm)){S.akun.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)+n,p,kelas:s.kelas,nama:nm,pin:String(100000+Math.floor(Math.random()*900000))});baru.push([s.kelas,PIHAK[p].n,nm,S.akun[S.akun.length-1].pin]);n++}}));
  if(n){const ws=XLSX.utils.aoa_to_sheet(baru),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Akun Baru');XLSX.writeFile(wb,'Daftar_Akun_Baru.xlsx')}
  n?persistA(n+' akun dibuat. Daftar PIN terunduh, simpan baik-baik.'):toast('Semua nama sudah punya akun.')}
