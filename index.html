@@ -58,6 +58,7 @@ table.tb{width:100%;font-size:.95rem}.tb th{text-align:left;padding:.25rem .4rem
 
 <script>
 const $=s=>document.querySelector(s);
+const nk=t=>String(t||'').toLowerCase().replace(/\s+/g,' ').trim();
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tgl=d=>d?new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'';
 const IC={menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
@@ -157,6 +158,7 @@ function vLogin(){
  :`<form onsubmit="return doLogin(event)"><h2 class="text-xl font-semibold">Masuk pengisi</h2>
   <label class="l" for="lk">1. Pilih kelas</label><select id="lk" class="inp" required><option value="">Pilih kelas</option>${S.kelas.map(k=>`<option>${esc(k)}</option>`).join('')}</select>
   <div class="l">2. Masuk sebagai</div><div class="flex flex-wrap gap-1.5">${KEYS.map((p,i)=>`<label class="seg"><input type="radio" name="lp" value="${p}" ${i?'':'checked'}><span>${PIHAK[p].n}</span></label>`).join('')}</div>
+  <p class="text-xs text-mute mt-1">Muhafizh dan Musyrif: pilih salah satu kelas binaan Anda, santri binaan dari kelas lain ikut tampil otomatis.</p>
   <label class="l" for="lpin">3. Masukkan PIN</label><input id="lpin" type="password" class="inp" inputmode="numeric" autocomplete="current-password" required>
   <div class="flex gap-2 mt-3 items-center"><div class="flex-1">${ibs('in','Masuk','p w-full')}</div>${ib('shield','S.adm=true;render()','Masuk sebagai admin')}</div>
   ${S.kelas.length?'':'<p class="mt-2 text-sm text-mute">Belum ada kelas. Admin perlu mengunggah data santri dan membuat akun.</p>'}</form>`;
@@ -166,9 +168,16 @@ function vLogin(){
    <h1 class="text-4xl font-bold mt-3">Portofolio &amp; Cermin Diri</h1><p class="text-xl mt-1">Santri Talk: Majelis Muhasabah Santri</p><div class="rule w-48" style="background:linear-gradient(90deg,transparent,#e0b657,transparent)"></div>
    <p>Semester ${esc(S.cfg.sem)} Tahun Ajaran ${esc(S.cfg.ta)}</p><p class="opacity-80 mt-6">${esc(S.cfg.nama)}<br>${esc(S.cfg.alamat)}</p></div>
   <div class="flex items-center justify-center p-6"><div class="card w-full max-w-sm"><div class="md:hidden text-center mb-2"><img src="${LOGO}" alt="" width="56" height="56" class="mx-auto mb-1" style="border-radius:.5rem"><b class="text-lg" style="color:var(--em)">Santri Talk</b><div class="text-sm text-mute">${esc(S.cfg.nama)}</div></div>${fm}</div></div></div>`}
-async function doLogin(e){e.preventDefault();const k=$('#lk').value,p=document.querySelector('[name=lp]:checked').value;
- try{const r=await api('login',k,p,$('#lpin').value);if(!r.ok)return toast(r.msg||'Gagal masuk.');
-  const d=await api('getData',r.token,k);Object.assign(S,{user:{p,k,tok:r.token,nama:r.nama},santri:d.santri,entri:d.entri,view:'fill',sel:null,q:''});render()}catch(x){toast(x.message||x)}return false}
+async function doLogin(e){e.preventDefault();const k=$('#lk').value,p=document.querySelector('[name=lp]:checked').value,pin=$('#lpin').value;
+ try{const r=await api('login',k,p,pin);if(!r.ok)return toast(r.msg||'Gagal masuk.');
+  const toks={[k]:r.token};
+  if(p!='wali'){const rs=await Promise.all(S.kelas.filter(x=>x!=k).map(x=>api('login',x,p,pin).then(o=>[x,o]).catch(()=>null)));
+   rs.forEach(o=>{if(o&&o[1]&&o[1].ok&&nk(o[1].nama)==nk(r.nama))toks[o[0]]=o[1].token})}
+  const ds=await Promise.all(Object.keys(toks).map(x=>api('getData',toks[x],x)));
+  let santri=[],entri={};ds.forEach(d=>{santri=santri.concat(d.santri||[]);Object.assign(entri,d.entri||{})});
+  if(p!='wali')santri=santri.filter(x=>nk(x[NAMA[p]])==nk(r.nama));
+  santri.sort((a,b)=>String(a.kelas).localeCompare(String(b.kelas),'id',{numeric:true})||String(a.nama).localeCompare(String(b.nama),'id'));
+  Object.assign(S,{user:{p,k,tok:r.token,toks,nama:r.nama},santri,entri,view:'fill',sel:null,q:'',fk:''});render()}catch(x){toast(x.message||x)}return false}
 async function doAdmin(e){e.preventDefault();
  try{const r=await api('adminLogin',$('#ap').value);if(!r.ok)return toast(r.msg||'Gagal masuk.');
   const d=await api('getData',r.token,null);Object.assign(S,{user:{p:'admin',tok:r.token},santri:d.santri,entri:d.entri,akun:d.akun||[],view:'a_data',draft:[]});render()}catch(x){toast(x.message||x)}return false}
@@ -179,11 +188,12 @@ function vStatus(){const L=S.santri,t=p=>L.filter(x=>fl(x.nis,p)).length,ck=o=>o
  return pg('Keterisian catatan, kelas '+esc(S.user.k))+`<div class="grid sm:grid-cols-3 gap-2 mb-3">${KEYS.map(p=>`<div class="card"><div class="text-sm text-mute">${PIHAK[p].n}</div><div class="text-2xl font-bold" style="color:var(--em)">${t(p)} <span class="text-base font-normal text-mute">dari ${L.length} santri</span></div></div>`).join('')}</div>
  <div class="card overflow-auto" style="max-height:calc(100vh - 14rem)"><table class="tb"><thead><tr><th>Santri</th>${KEYS.map(p=>`<th class="text-center">${PIHAK[p].n}</th>`).join('')}<th class="text-center">Catatan khusus</th><th></th></tr></thead><tbody>
  ${L.map(x=>{const E=S.entri[x.nis]||{},c=KEYS.filter(p=>E[p]?.catatan).map(p=>PIHAK[p].n).join(', ');return `<tr><td>${esc(x.nama)}</td>${KEYS.map(p=>`<td class="text-center">${ck(fl(x.nis,p))}</td>`).join('')}<td class="text-center text-sm">${c?esc(c):'-'}</td><td class="text-right">${ib('edit',`S.sel='${esc(x.nis)}';S.view='fill';render()`,'Buka santri')}</td></tr>`}).join('')||'<tr><td colspan="6" class="text-mute">Belum ada santri.</td></tr>'}</tbody></table></div>`}
-function lst(){const L=S.santri.filter(x=>!S.q||x.nama.toLowerCase().includes(S.q.toLowerCase()));
- return L.map(x=>`<button class="item ${x.nis==S.sel?'act':''}" onclick="S.sel='${esc(x.nis)}';render()"><span>${esc(x.nama)}</span><span class="flex gap-1" title="Penanda keterisian">${(S.user.p=='wali'?KEYS:[S.user.p]).map(p=>`<i class="dot ${fl(x.nis,p)?'on':''}"></i>`).join('')}</span></button>`).join('')||'<p class="text-mute">Tidak ada santri.</p>'}
-function vFill(){const P=PIHAK[S.user.p];
- return pg(`Kelas ${esc(S.user.k)} <span class="text-base font-normal text-mute">sebagai ${P.n}: ${P.a}</span>`)+
+function lst(){const q=(S.q||'').toLowerCase(),mk=new Set(S.santri.map(x=>x.kelas)).size>1,L=S.santri.filter(x=>(!q||x.nama.toLowerCase().includes(q))&&(!S.fk||x.kelas==S.fk));
+ return L.map(x=>`<button class="item ${x.nis==S.sel?'act':''}" onclick="S.sel='${esc(x.nis)}';render()"><span>${esc(x.nama)}${mk?` <small class="text-mute">${esc(x.kelas)}</small>`:''}</span><span class="flex gap-1" title="Penanda keterisian">${(S.user.p=='wali'?KEYS:[S.user.p]).map(p=>`<i class="dot ${fl(x.nis,p)?'on':''}"></i>`).join('')}</span></button>`).join('')||(S.user.p=='wali'?'<p class="text-mute">Tidak ada santri.</p>':`<p class="text-mute text-sm">Tidak ada santri yang tercatat atas nama ${esc(S.user.nama)} sebagai ${PIHAK[S.user.p].n}. Minta admin memeriksa kolom ${PIHAK[S.user.p].n} di data santri.</p>`)}
+function vFill(){const P=PIHAK[S.user.p],w=S.user.p=='wali',ks=[...new Set(S.santri.map(x=>x.kelas))],mk=ks.length>1;
+ return pg(w?`Kelas ${esc(S.user.k)} <span class="text-base font-normal text-mute">sebagai ${P.n}: ${P.a}</span>`:`Santri binaan <span class="text-base font-normal text-mute">sebagai ${P.n}: ${P.a}. ${S.santri.length} santri${mk?' dari '+ks.length+' kelas':''}</span>`)+
  `<div class="grid md:grid-cols-[15rem_1fr] gap-3"><aside class="card self-start"><input class="inp mb-1.5" placeholder="Cari nama santri" aria-label="Cari nama santri" value="${esc(S.q)}" oninput="S.q=this.value;$('#lst').innerHTML=lst()">
+ ${mk?`<select class="inp mb-1.5" aria-label="Filter kelas" onchange="S.fk=this.value;$('#lst').innerHTML=lst()"><option value="">Semua kelas</option>${ks.map(k=>`<option ${S.fk==k?'selected':''}>${esc(k)}</option>`).join('')}</select>`:''}
  <div id="lst" class="overflow-auto" style="max-height:calc(100vh - 9rem)">${lst()}</div></aside><section class="card">${S.sel?vForm():'<p class="text-mute">Pilih santri di daftar untuk mulai mengisi.</p>'}</section></div>`}
 function vForm(){const s=S.santri.find(x=>x.nis==S.sel),p=S.user.p,P=PIHAK[p],e=(S.entri[s.nis]||{})[p]||{r:{}},E=S.entri[s.nis]||{};
  const oth=KEYS.filter(q=>q!=p&&E[q]?.catatan).map(q=>`<p class="mt-1"><b>${PIHAK[q].n}:</b> ${esc(E[q].catatan)}</p>`).join('');
@@ -202,7 +212,7 @@ function rd(){const r={};PIHAK[S.user.p].ind.forEach(([k])=>{const c=document.qu
 function pv(){const s=S.santri.find(x=>x.nis==S.sel);$('#desc').textContent=mkDesc(s.nama,S.user.p,rd(),$('#dt').value)||'Deskripsi tersusun otomatis setelah penilaian dipilih.'}
 async function sv(e){e.preventDefault();const s=S.santri.find(x=>x.nis==S.sel),p=S.user.p,r=rd(),dt=$('#dt').value.trim();
  const o={r,data:dt,pesan:$('#ps').value.trim(),catatan:$('#ct').value.trim(),desc:mkDesc(s.nama,p,r,dt),ts:Date.now()};
- try{const x=await api('saveEntri',S.user.tok,s.nis,p,o);if(x&&x.ok===0)return toast(x.msg||'Gagal menyimpan.');(S.entri[s.nis]=S.entri[s.nis]||{})[p]=o;$('#lst').innerHTML=lst();toast('Tersimpan.')}catch(x){toast(x.message||x)}return false}
+ try{const x=await api('saveEntri',(S.user.toks&&S.user.toks[s.kelas])||S.user.tok,s.nis,p,o);if(x&&x.ok===0)return toast(x.msg||'Gagal menyimpan.');(S.entri[s.nis]=S.entri[s.nis]||{})[p]=o;$('#lst').innerHTML=lst();toast('Tersimpan.')}catch(x){toast(x.message||x)}return false}
 
 /* ---------- Admin: data santri ---------- */
 const SF=['nis','nama','kelas','wali','hafizh','musyrif'];
@@ -244,7 +254,7 @@ function saveA(e){e.preventDefault();const o={p:$('#ap_p').value,kelas:$('#ap_k'
  if(S.edit){const a=S.akun.find(a=>a.id==S.edit);if(!o.pin)delete o.pin;Object.assign(a,o);S.edit=null}else S.akun.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),...o});
  persistA('Akun tersimpan.');return false}
 const LINK=()=>{try{return location.href.split('#')[0]}catch(e){return ''}};
-function shareTxt(a){return `*Santri Talk, ${S.cfg.nama||''}*\nPortofolio & Cermin Diri, Semester ${S.cfg.sem||''} TA ${S.cfg.ta||''}\n\nKelas: ${a.kelas}\nSebagai: ${PIHAK[a.p].n}\nNama: ${a.nama}\nPIN: ${a.pin}\n\nMasuk lewat: ${LINK()}\nPilih kelas, pilih \"${PIHAK[a.p].n}\", lalu masukkan PIN.`}
+function shareTxt(a){return `*Santri Talk, ${S.cfg.nama||''}*\nPortofolio & Cermin Diri, Semester ${S.cfg.sem||''} TA ${S.cfg.ta||''}\n\nKelas: ${S.akun.filter(x=>x.p==a.p&&nk(x.nama)==nk(a.nama)).map(x=>x.kelas).join(', ')}\nSebagai: ${PIHAK[a.p].n}\nNama: ${a.nama}\nPIN: ${a.pin}\n\nMasuk lewat: ${LINK()}\nPilih kelas, pilih \"${PIHAK[a.p].n}\", lalu masukkan PIN.${a.p!='wali'?' Cukup pilih salah satu kelas, santri binaan dari kelas lain ikut tampil otomatis.':''}`}
 async function clip(t){try{await navigator.clipboard.writeText(t);return 1}catch(e){try{const x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();const ok=document.execCommand('copy');x.remove();return ok}catch(e2){return 0}}}
 async function copyA(id){const a=S.akun.find(a=>a.id==id);if(!a)return;if(!a.pin)return toast('PIN belum diketahui (tersimpan terenkripsi). Klik Reset PIN untuk membuat PIN baru.');
  toast(await clip(shareTxt(a))?'Info login disalin, siap ditempel ke WhatsApp.':'Gagal menyalin. Salin manual dari tabel.')}
@@ -253,11 +263,11 @@ async function copyAll(){const L=S.akun.filter(a=>!S.fp||a.p==S.fp),k=L.filter(a
 async function resetPin(id){const a=S.akun.find(a=>a.id==id);if(!a||!confirm('Reset PIN '+a.nama+' ('+PIHAK[a.p].n+', '+a.kelas+')? PIN lama tidak berlaku lagi.'))return;
  a.pin=rp();try{await api('saveAkun',S.user.tok,S.akun);refK();const ok=await clip(shareTxt(a));toast('PIN baru: '+a.pin+(ok?'. Info login disalin.':''));render()}catch(x){toast(x.message||x)}}
 function delA(id){if(!confirm('Hapus akun ini?'))return;S.akun=S.akun.filter(a=>a.id!=id);persistA('Akun dihapus.')}
-const AH=['Kelas','Pihak','Nama','PIN'],rp=()=>String(100000+Math.floor(Math.random()*900000));
+const AH=['Kelas','Pihak','Nama','PIN'],rp=()=>String(100000+Math.floor(Math.random()*900000)),pinFor=(p,nm)=>(S.akun.find(a=>a.p==p&&nk(a.nama)==nk(nm)&&a.pin)||{}).pin||null;
 const PH2=s=>{s=String(s).toLowerCase();return s.includes('wali')?'wali':/muhaf|hafi|halq|tahfi/.test(s)?'hafizh':s.includes('musyrif')?'musyrif':''};
 function xl(rows,name,sheet){const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map(()=>({wch:22}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheet);return{wb,save:()=>XLSX.writeFile(wb,name)}}
 function tplA(){const x=xl([AH,['X-A','Wali Kelas','Ust. Ridwan','123456'],['X-A','Muhafizh Halqoh','Ust. Hamzah',''],['X-A','Musyrif Kamar','Ust. Yusuf','']],'Template_Akun_Pengisi.xlsx','Akun');
- XLSX.utils.book_append_sheet(x.wb,XLSX.utils.aoa_to_sheet([['Petunjuk'],['Kolom Pihak diisi: Wali Kelas, Muhafizh Halqoh, atau Musyrif Kamar.'],['Kolom Kelas harus sama persis dengan kelas di data santri.'],['Kolom PIN dikosongkan: PIN 6 angka dibuat otomatis dan daftarnya terunduh.'],['Akun yang sudah ada (kelas, pihak, nama sama): PIN diganti jika kolom PIN diisi.']]),'Petunjuk');x.save()}
+ XLSX.utils.book_append_sheet(x.wb,XLSX.utils.aoa_to_sheet([['Petunjuk'],['Kolom Pihak diisi: Wali Kelas, Muhafizh Halqoh, atau Musyrif Kamar.'],['Kolom Kelas harus sama persis dengan kelas di data santri.'],['Kolom PIN dikosongkan: PIN 6 angka dibuat otomatis dan daftarnya terunduh.'],['Akun yang sudah ada (kelas, pihak, nama sama): PIN diganti jika kolom PIN diisi.'],['Muhafizh atau Musyrif yang membina beberapa kelas: tulis satu baris per kelas dengan nama dan PIN yang sama.'],['Nama harus sama persis dengan kolom Muhafizh Halqoh atau Musyrif Kamar di data santri, karena santri binaan disaring dari nama itu.']]),'Petunjuk');x.save()}
 function uplA(f){if(!f)return;const r=new FileReader();r.onload=e=>{try{
  const wb=XLSX.read(e.target.result,{type:'array'}),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}).slice(1).filter(x=>String(x[0]).trim()||String(x[2]).trim());
  const ok=[];let bad=0;a.forEach(x=>{const o={kelas:String(x[0]).trim(),p:PH2(x[1]),nama:String(x[2]).trim(),pin:String(x[3]).trim()};o.kelas&&o.p&&o.nama?ok.push(o):bad++});
@@ -265,13 +275,13 @@ function uplA(f){if(!f)return;const r=new FileReader();r.onload=e=>{try{
  if(!confirm('Impor '+ok.length+' akun'+(bad?' ('+bad+' baris tidak valid dilewati)':'')+'?'))return;
  const baru=[['Kelas','Pihak','Nama','PIN']];let n=0,u=0;
  ok.forEach((o,i)=>{const a=S.akun.find(z=>z.p==o.p&&z.kelas==o.kelas&&z.nama==o.nama);
-  if(a){if(o.pin){a.pin=o.pin;u++}}else{const pin=o.pin||rp();S.akun.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)+i,p:o.p,kelas:o.kelas,nama:o.nama,pin});n++;if(!o.pin)baru.push([o.kelas,PIHAK[o.p].n,o.nama,pin])}});
+  if(a){if(o.pin){a.pin=o.pin;u++}}else{const pin=o.pin||pinFor(o.p,o.nama)||rp();S.akun.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)+i,p:o.p,kelas:o.kelas,nama:o.nama,pin});n++;if(!o.pin)baru.push([o.kelas,PIHAK[o.p].n,o.nama,pin])}});
  if(baru.length>1)xl(baru,'Daftar_Akun_Baru.xlsx','Akun Baru').save();
  persistA(n+' akun dibuat, '+u+' PIN diperbarui.'+(baru.length>1?' Daftar PIN otomatis terunduh.':''))}catch(x){toast('File tidak bisa dibaca.')}};r.readAsArrayBuffer(f)}
 function exportA(){if(!S.akun.length)return toast('Belum ada akun.');
  xl([AH].concat(S.akun.map(a=>[a.kelas,PIHAK[a.p].n,a.nama,a.pin||''])),'Akun_Pengisi.xlsx','Akun').save();
  if(!S.akun.some(a=>a.pin))toast('PIN tidak ikut diekspor karena disimpan terenkripsi.')}
-function genAkun(){let n=0;const baru=[['Kelas','Pihak','Nama','PIN']];S.santri.forEach(s=>KEYS.forEach(p=>{const nm=s[NAMA[p]];if(nm&&!S.akun.some(a=>a.p==p&&a.kelas==s.kelas&&a.nama==nm)){S.akun.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)+n,p,kelas:s.kelas,nama:nm,pin:String(100000+Math.floor(Math.random()*900000))});baru.push([s.kelas,PIHAK[p].n,nm,S.akun[S.akun.length-1].pin]);n++}}));
+function genAkun(){let n=0;const baru=[['Kelas','Pihak','Nama','PIN']];S.santri.forEach(s=>KEYS.forEach(p=>{const nm=s[NAMA[p]];if(nm&&!S.akun.some(a=>a.p==p&&a.kelas==s.kelas&&a.nama==nm)){S.akun.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)+n,p,kelas:s.kelas,nama:nm,pin:pinFor(p,nm)||rp()});baru.push([s.kelas,PIHAK[p].n,nm,S.akun[S.akun.length-1].pin]);n++}}));
  if(n){const ws=XLSX.utils.aoa_to_sheet(baru),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Akun Baru');XLSX.writeFile(wb,'Daftar_Akun_Baru.xlsx')}
  n?persistA(n+' akun dibuat. Daftar PIN terunduh, simpan baik-baik.'):toast('Semua nama sudah punya akun.')}
 
