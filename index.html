@@ -24,6 +24,7 @@ body{font-family:'EB Garamond',Georgia,serif;font-size:1.05rem;line-height:1.4;b
 #wrap.has{margin-left:2.7rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.8rem}
 .ib{display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:.45rem;border:1px solid var(--em);color:var(--em);background:transparent;cursor:pointer;flex:none}
+.lnk{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.lnk:hover{text-decoration:underline;color:var(--em)}
 .rl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.5rem;padding:.2rem 0;border-bottom:1px dotted var(--line);min-width:13rem}.rl:last-child{border-bottom:0}.rl .rb{display:flex;gap:.25rem}.ib.sm{width:1.6rem;height:1.6rem;border-color:transparent;opacity:.75}.ib.sm:hover{opacity:1;border-color:currentColor}.ib.sm svg{width:.95rem;height:.95rem}
 .ib:hover{background:var(--em);color:var(--btnt)}.ib.p{background:var(--em);color:var(--btnt);border-color:var(--gold)}.ib.p:hover{filter:brightness(1.12)}
 .ib.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}.ib.d{border-color:#b3392f;color:#b3392f}.ib.d:hover{background:#b3392f;color:#fff}
@@ -224,7 +225,7 @@ function vFill(){const ps=S.user.ps,P=PIHAK[ps[0]],w=ps.length==1&&new Set(S.san
  `<div class="grid md:grid-cols-[15rem_1fr] gap-3"><aside class="card self-start"><input class="inp mb-1.5" placeholder="Cari nama santri" aria-label="Cari nama santri" value="${esc(S.q)}" oninput="S.q=this.value;$('#lst').innerHTML=lst()">
  ${mk?`<select class="inp mb-1.5" aria-label="Filter kelas" onchange="S.fk=this.value;$('#lst').innerHTML=lst()"><option value="">Semua kelas</option>${ks.map(k=>`<option ${S.fk==k?'selected':''}>${esc(k)}</option>`).join('')}</select>`:''}
  <div id="lst" class="overflow-auto" style="max-height:calc(100vh - 9rem)">${lst()}</div></aside><section class="card">${S.sel?vForm():'<p class="text-mute">Pilih santri di daftar untuk mulai mengisi.</p>'}</section></div>`}
-function vForm(){const s=S.santri.find(x=>x.nis==S.sel),r0=rl(s),p=AP(s),P=PIHAK[p],e=(S.entri[s.nis]||{})[p]||{r:{}},E=S.entri[s.nis]||{};
+function vForm(){const s=S.santri.find(x=>x.nis==S.sel),r0=rl(s),p=AP(s),P=PIHAK[p],e=(S.entri[s.nis]||{})[p]||{r:{}},E=S.entri[s.nis]||{},man=!!e.desc&&e.desc!==mkDesc(s.nama,p,e.r||{},e.data||'');
  const oth=KEYS.filter(q=>q!=p&&E[q]?.catatan).map(q=>`<p class="mt-1"><b>${PIHAK[q].n}:</b> ${esc(E[q].catatan)}</p>`).join('');
  return `<form id="f" oninput="pv()" onsubmit="return sv(event)"><div class="flex items-start justify-between gap-2"><div><h3 class="text-xl font-semibold leading-tight">${esc(s.nama)}</h3>
  <p class="text-mute text-sm">NIS ${esc(s.nis)}. Wali kelas: ${esc(s.wali)}. Muhafizh: ${esc(s.hafizh)}. Musyrif kamar: ${esc(s.musyrif)}.</p></div>
@@ -233,15 +234,23 @@ function vForm(){const s=S.santri.find(x=>x.nis==S.sel),r0=rl(s),p=AP(s),P=PIHAK
  <div class="grid lg:grid-cols-2 gap-x-6"><div><h4 class="font-semibold">Catatan observasi: ${P.a}</h4>
  ${P.ind.map(([k,t])=>`<div class="mt-2"><div class="text-sm">${t}</div><div class="flex flex-wrap gap-1.5 mt-0.5">${LB.map((v,i)=>`<label class="seg"><input type="radio" name="r_${k}" value="${i}" ${e.r&&e.r[k]==i?'checked':''}><span>${v}</span></label>`).join('')}</div></div>`).join('')}
  <label class="l" for="dt">Fakta atau data observasi (opsional)</label><input id="dt" class="inp" placeholder="${esc(P.ph)}" value="${esc(e.data||'')}">
- <div class="l">Deskripsi otomatis</div><div id="desc" class="p-2 rounded-lg italic" style="background:var(--bg);border:1px dashed var(--gold);min-height:3rem">${esc(e.desc||'')}</div></div>
+ <div class="flex items-center justify-between gap-2 mt-2"><div class="l" id="dlb" style="margin:0">${man?'Deskripsi (diedit manual)':'Deskripsi otomatis'}</div><span class="flex gap-1"><button type="button" id="dbe" class="ib sm ${man?'hidden':''}" onclick="dEdit()" title="Edit deskripsi secara manual" aria-label="Edit deskripsi secara manual">${ic('edit')}</button><button type="button" id="dba" class="ib sm ${man?'':'hidden'}" onclick="dAuto()" title="Kembalikan ke deskripsi otomatis" aria-label="Kembalikan ke deskripsi otomatis">${ic('wand')}</button></span></div>
+ <input type="hidden" id="dman" value="${man?1:''}">
+ <div id="desc" class="p-2 rounded-lg italic ${man?'hidden':''}" style="background:var(--bg);border:1px dashed var(--gold);min-height:3rem">${esc(e.desc||'')}</div>
+ <textarea id="dm" rows="5" class="inp ${man?'':'hidden'}" placeholder="Tulis atau ubah deskripsi observasi.">${man?esc(e.desc):''}</textarea>
+ <p id="dh" class="text-xs text-mute ${man?'':'hidden'}">Mode edit: deskripsi tidak lagi berubah mengikuti penilaian. Klik ikon tongkat untuk kembali ke otomatis.</p></div>
  <div><label class="l" for="ps">Pesan penguat (apresiasi dan harapan)</label><textarea id="ps" rows="4" class="inp" placeholder="Tulis apresiasi dan harapan dengan kata-kata Anda sendiri.">${esc(e.pesan||'')}</textarea>
  <label class="l" for="ct">Catatan khusus / kejadian penting (jika ada)</label><textarea id="ct" rows="3" class="inp">${esc(e.catatan||'')}</textarea>
  <p class="text-xs text-mute">Hanya tampak oleh wali kelas, muhafizh, dan musyrif.</p>
  ${oth?`<div class="mt-2 p-2 rounded-lg text-sm" style="border:1px solid var(--line)"><b>Catatan khusus dari pihak lain</b>${oth}</div>`:''}</div></div></form>`}
 function rd(){const r={};PIHAK[curP()].ind.forEach(([k])=>{const c=document.querySelector(`[name=r_${k}]:checked`);if(c)r[k]=c.value});return r}
-function pv(){const s=S.santri.find(x=>x.nis==S.sel);$('#desc').textContent=mkDesc(s.nama,curP(),rd(),$('#dt').value)||'Deskripsi tersusun otomatis setelah penilaian dipilih.'}
+const autoD=()=>{const s=S.santri.find(x=>x.nis==S.sel);return mkDesc(s.nama,curP(),rd(),$('#dt').value)};
+function dMode(on){$('#dman').value=on?1:'';$('#desc').classList.toggle('hidden',on);$('#dm').classList.toggle('hidden',!on);$('#dh').classList.toggle('hidden',!on);$('#dbe').classList.toggle('hidden',on);$('#dba').classList.toggle('hidden',!on);$('#dlb').textContent=on?'Deskripsi (diedit manual)':'Deskripsi otomatis'}
+function dEdit(){$('#dm').value=autoD()||'';dMode(true);$('#dm').focus()}
+function dAuto(){const t=$('#dm').value.trim();if(t&&t!==autoD()&&!confirm('Kembali ke deskripsi otomatis? Hasil edit manual akan diganti.'))return;dMode(false);pv()}
+function pv(){if($('#dman').value=='1')return;const s=S.santri.find(x=>x.nis==S.sel);$('#desc').textContent=mkDesc(s.nama,curP(),rd(),$('#dt').value)||'Deskripsi tersusun otomatis setelah penilaian dipilih.'}
 async function sv(e){e.preventDefault();const s=S.santri.find(x=>x.nis==S.sel),p=curP(),r=rd(),dt=$('#dt').value.trim();
- const o={r,data:dt,pesan:$('#ps').value.trim(),catatan:$('#ct').value.trim(),desc:mkDesc(s.nama,p,r,dt),ts:Date.now()};
+ const o={r,data:dt,pesan:$('#ps').value.trim(),catatan:$('#ct').value.trim(),desc:($('#dman').value=='1'&&$('#dm').value.trim())||mkDesc(s.nama,p,r,dt),ts:Date.now()};
  try{const x=await api('saveEntri',S.user.tok,s.nis,p,o);if(x&&x.ok===0)return toast(x.msg||'Gagal menyimpan.');(S.entri[s.nis]=S.entri[s.nis]||{})[p]=o;$('#lst').innerHTML=lst();toast('Tersimpan.')}catch(x){toast(x.message||x)}return false}
 
 /* ---------- Admin: data santri ---------- */
@@ -272,14 +281,20 @@ const AH=['Kelas','Pihak','Nama','Username','PIN'],rp=()=>String(100000+Math.flo
 const genUser=nm=>{const w=String(nm||'').toLowerCase().split(/\s+/).map(x=>x.replace(/[^a-z0-9]/g,'')).filter(x=>x&&!TTL.test(x)),b=(w[0]||'user').slice(0,10);let u,i=1;do{u=b+String(i++).padStart(2,'0')}while(S.akun.some(a=>nk(a.username)==u&&nk(a.nama)!=nk(nm)));return u};
 const userFor=nm=>(S.akun.find(a=>nk(a.nama)==nk(nm)&&a.username)||{}).username||genUser(nm),pinFor=nm=>(S.akun.find(a=>nk(a.nama)==nk(nm)&&a.pin)||{}).pin||null;
 const PH2=s=>{s=String(s).toLowerCase();return s.includes('wali')?'wali':/muhaf|hafi|halq|tahfi/.test(s)?'hafizh':s.includes('musyrif')?'musyrif':''};
-const groupA=arr=>{const m=new Map();arr.forEach(a=>{const k=nk(a.username)||'n|'+nk(a.nama);if(!m.has(k))m.set(k,{nama:a.nama,username:a.username,pin:'',items:[]});const g=m.get(k);if(!g.pin&&a.pin)g.pin=a.pin;g.items.push(a)});
+const gk=a=>nk(a.nama)||'u|'+nk(a.username);
+const groupA=arr=>{const m=new Map();arr.forEach(a=>{const k=gk(a);if(!m.has(k))m.set(k,{nama:a.nama,items:[]});m.get(k).items.push(a)});
  const ord=KEYS.reduce((o,k,i)=>(o[k]=i,o),{});
- return[...m.values()].map(g=>(g.items.sort((a,b)=>ord[a.p]-ord[b.p]||String(a.kelas).localeCompare(String(b.kelas),'id',{numeric:true})),g.id=g.items[0].id,g)).sort((a,b)=>nk(a.nama).localeCompare(nk(b.nama)))};
-function delG(id){const a=S.akun.find(a=>a.id==id);if(!a)return;const R=S.akun.filter(x=>(nk(x.username)||'n|'+nk(x.nama))==(nk(a.username)||'n|'+nk(a.nama)));if(!confirm('Hapus akun '+a.nama+' beserta semua perannya ('+R.length+' peran)?'))return;const ids=new Set(R.map(x=>x.id));S.akun=S.akun.filter(x=>!ids.has(x.id));persistA('Akun dihapus.')}
+ return[...m.values()].map(g=>{g.items.sort((a,b)=>String(a.kelas).localeCompare(String(b.kelas),'id',{numeric:true})||ord[a.p]-ord[b.p]);g.id=g.items[0].id;
+  g.us=[...new Map(g.items.map(a=>[nk(a.username),a])).values()].map(a=>({u:a.username,pin:(g.items.find(z=>nk(z.username)==nk(a.username)&&z.pin)||{}).pin||''}));
+  const by=new Map();g.items.forEach(a=>{const k=String(a.kelas);if(!by.has(k))by.set(k,{kelas:k,ps:[],id:a.id});if(!by.get(k).ps.includes(a.p))by.get(k).ps.push(a.p)});
+  g.seg=[...by.values()].map(x=>({id:x.id,kelas:x.kelas,ps:KEYS.filter(q=>x.ps.includes(q))}));return g}).sort((a,b)=>nk(a.nama).localeCompare(nk(b.nama)))};
+function delG(id){const a=S.akun.find(a=>a.id==id);if(!a)return;const R=S.akun.filter(x=>gk(x)==gk(a));if(!confirm('Hapus akun '+a.nama+' beserta semua perannya ('+R.length+' peran)?'))return;const ids=new Set(R.map(x=>x.id));S.akun=S.akun.filter(x=>!ids.has(x.id));persistA('Akun dihapus.')}
+async function copyG(id){const a=S.akun.find(a=>a.id==id);if(!a)return;const U=[...new Map(S.akun.filter(x=>gk(x)==gk(a)&&x.pin).map(x=>[nk(x.username),x])).values()];if(!U.length)return toast('PIN belum terbaca. Klik Reset PIN untuk membuat PIN baru.');
+ toast(await clip(U.map(shareTxt).join('\n\n------\n\n'))?'Info login disalin, siap ditempel ke WhatsApp.':'Gagal menyalin. Salin manual dari tabel.')}
 function aAkun(){const e=S.akun.find(a=>a.id==S.edit)||{p:'wali',kelas:'',nama:'',username:'',pin:''},L=groupA(S.akun.filter(a=>!S.fp||a.p==S.fp));
  return pg('Akun pengisi',`${ib('down','tplA()','Unduh template akun')}<label class="ib cursor-pointer" title="Unggah template akun" aria-label="Unggah template akun">${ic('up')}<input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="uplA(this.files[0]);this.value=''"></label>${ib('sheet','exportA()','Ekspor akun ke Excel')}${ib('copy','copyAll()','Salin info login semua akun yang tampil')}${ib('wand','genAkun()','Buat akun dari nama di data santri (username dan PIN otomatis)')}`)+
  `<form class="card mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-[auto_9rem_1fr_9rem_8rem_auto] items-end" onsubmit="return saveA(event)">
-  <div><div class="l">Pihak (boleh lebih dari satu)</div><div class="flex flex-wrap gap-1.5">${KEYS.map(p=>`<label class="seg"><input type="checkbox" name="ap_p" value="${p}" ${(S.edit?e.p==p:p=='wali')?'checked':''}><span>${PIHAK[p].n}</span></label>`).join('')}</div></div>
+  <div><div class="l">Pihak (boleh lebih dari satu)</div><div class="flex flex-wrap gap-1.5">${KEYS.map(p=>`<label class="seg"><input type="checkbox" name="ap_p" value="${p}" ${(S.edit?S.akun.some(z=>nk(z.username)==nk(e.username)&&z.kelas==e.kelas&&z.p==p):p=='wali')?'checked':''}><span>${PIHAK[p].n}</span></label>`).join('')}</div></div>
   <div><label class="l" for="ap_k">Kelas</label><input id="ap_k" class="inp" list="kl" required value="${esc(e.kelas)}"><datalist id="kl">${S.kelas.map(k=>`<option value="${esc(k)}">`).join('')}</datalist></div>
   <div><label class="l" for="ap_n">Nama lengkap (tercantum di portofolio)</label><input id="ap_n" class="inp" required value="${esc(e.nama)}" onchange="var u=$('#ap_u');if(!u.value)u.value=userFor(this.value)"></div>
   <div><label class="l" for="ap_u">Username login</label><input id="ap_u" class="inp" required autocapitalize="none" value="${esc(e.username)}"></div>
@@ -287,7 +302,7 @@ function aAkun(){const e=S.akun.find(a=>a.id==S.edit)||{p:'wali',kelas:'',nama:'
   <div class="flex gap-1.5">${ibs(S.edit?'save':'plus',S.edit?'Simpan perubahan akun':'Tambah akun')}${S.edit?ib('x','S.edit=null;render()','Batal ubah'):''}</div></form>
  <div class="card"><div class="flex items-center gap-2 mb-1"><label for="fp" class="text-sm">Tampilkan</label><select id="fp" class="inp" style="width:12rem" onchange="S.fp=this.value;render()"><option value="">Semua pihak</option>${KEYS.map(p=>`<option value="${p}" ${S.fp==p?'selected':''}>${PIHAK[p].n}</option>`).join('')}</select><span class="text-sm text-mute">${L.length} orang, ${S.akun.filter(a=>!S.fp||a.p==S.fp).length} peran</span></div>
  <div class="overflow-auto" style="max-height:calc(100vh - 17rem)"><table class="tb"><thead><tr><th>Nama</th><th>Peran dan kelas</th><th>Username</th><th>PIN</th><th></th></tr></thead><tbody>
- ${L.map(g=>`<tr><td>${esc(g.nama)}</td><td>${(()=>{const by={};g.items.forEach(a=>(by[a.p]=by[a.p]||[]).push(a));return KEYS.filter(q=>by[q]).map(q=>`<div class="rl"><span>${PIHAK[q].n} <span class="text-mute">(${by[q].map(a=>esc(a.kelas)).join(', ')})</span></span><span class="rb">${by[q].length==1?ib('edit',`S.edit='${by[q][0].id}';render();scrollTo(0,0)`,'Ubah peran ini','sm')+ib('trash',`delA('${by[q][0].id}')`,'Hapus peran ini','sm d'):''}</span></div>`).join('')})()}</td><td class="font-mono">${esc(g.username)}</td><td class="font-mono font-semibold">${g.pin?esc(g.pin):'<span class="text-mute" title="PIN belum terbaca. Gunakan Reset PIN.">••••</span>'}</td><td class="text-right whitespace-nowrap">${ib('copy',`copyA('${g.id}')`,'Salin info login untuk dibagikan')} ${ib('key',`resetPin('${g.id}')`,'Reset PIN (acak) lalu salin info login')} ${ib('trash',`delG('${g.id}')`,'Hapus akun beserta semua perannya','d')}</td></tr>`).join('')||'<tr><td colspan="5" class="text-mute">Belum ada akun.</td></tr>'}</tbody></table></div></div>`}
+ ${L.map(g=>`<tr><td>${esc(g.nama)}</td><td>${g.seg.map(x=>`<button type="button" class="lnk" onclick="S.edit='${x.id}';render();scrollTo(0,0)" title="Ubah akun ini">${x.ps.map(q=>PIHAK[q].n).join(', ')} <span class="text-mute">(${esc(x.kelas)})</span></button>`).join('<span class="text-mute"> ; </span>')}</td><td class="font-mono">${g.us.map(x=>esc(x.u)).join('<br>')}</td><td class="font-mono font-semibold">${g.us.map(x=>x.pin?esc(x.pin):'<span class="text-mute" title="PIN belum terbaca. Gunakan Reset PIN.">••••</span>').join('<br>')}</td><td class="text-right whitespace-nowrap">${ib('copy',`copyG('${g.id}')`,'Salin info login untuk dibagikan')} ${ib('key',`resetPin('${g.id}')`,'Reset PIN (acak) lalu salin info login')} ${ib('trash',`delG('${g.id}')`,'Hapus akun beserta semua perannya','d')}</td></tr>`).join('')||'<tr><td colspan="5" class="text-mute">Belum ada akun.</td></tr>'}</tbody></table></div></div>`}
 async function persistA(m){try{await api('saveAkun',S.user.tok,S.akun);refK();toast(m);render()}catch(x){toast(x.message||x)}}
 const nid=i=>Date.now().toString(36)+Math.random().toString(36).slice(2,6)+(i||'');
 function saveA(e){e.preventDefault();
@@ -298,7 +313,7 @@ function saveA(e){e.preventDefault();
  const ex=(S.akun.filter(z=>nk(z.username)==nk(o.username)).concat(own).find(z=>z.pin)||{}).pin;
  if(!a&&ex&&o.pin&&ex!=o.pin){o.pin=ex;toast('Username ini sudah punya PIN, PIN yang sama dipakai.')}
  const pin=o.pin||ex||'';if(!a&&!pin){toast('PIN wajib diisi.');return false}
- if(a){own.forEach(z=>{z.nama=o.nama;z.username=o.username;if(o.pin)z.pin=o.pin});a.kelas=o.kelas;if(!sel.includes(a.p))a.p=sel[0]}
+ if(a){own.forEach(z=>{z.nama=o.nama;z.username=o.username;if(o.pin)z.pin=o.pin});const ok=a.kelas;S.akun=S.akun.filter(z=>!(own.includes(z)&&z.kelas==ok))}
  sel.forEach((q,i)=>{if(!S.akun.some(z=>z.p==q&&z.kelas==o.kelas&&nk(z.nama)==nk(o.nama)))S.akun.push({id:nid(i),p:q,kelas:o.kelas,nama:o.nama,username:o.username,pin})});
  S.edit=null;persistA('Akun tersimpan.');return false}
 const LINK=()=>{try{return location.href.split('#')[0]}catch(e){return ''}};
