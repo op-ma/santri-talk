@@ -24,6 +24,7 @@ body{font-family:'EB Garamond',Georgia,serif;font-size:1.05rem;line-height:1.4;b
 #wrap.has{margin-left:2.7rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.8rem}
 .ib{display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:.45rem;border:1px solid var(--em);color:var(--em);background:transparent;cursor:pointer;flex:none}
+.rl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.5rem;padding:.2rem 0;border-bottom:1px dotted var(--line);min-width:13rem}.rl:last-child{border-bottom:0}.rl .rb{display:flex;gap:.25rem}.ib.sm{width:1.6rem;height:1.6rem;border-color:transparent;opacity:.75}.ib.sm:hover{opacity:1;border-color:currentColor}.ib.sm svg{width:.95rem;height:.95rem}
 .ib:hover{background:var(--em);color:var(--btnt)}.ib.p{background:var(--em);color:var(--btnt);border-color:var(--gold)}.ib.p:hover{filter:brightness(1.12)}
 .ib.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}.ib.d{border-color:#b3392f;color:#b3392f}.ib.d:hover{background:#b3392f;color:#fff}
 .tab{padding:.25rem .75rem;border:1px solid var(--line);border-radius:.5rem;background:var(--card);color:var(--ink);cursor:pointer}.tab.act{background:var(--em);color:var(--btnt);border-color:var(--gold)}
@@ -139,6 +140,17 @@ function mkDesc(nama,p,r,dt){const c=[];
 /* ---------- Kerangka: sidebar auto-hide + render ---------- */
 function menus(){const p=S.user.p,H=['home','home','Beranda'];return p=='admin'?[H,['a_data','db','Data santri'],['a_akun','users','Akun pengisi'],['a_ident','inst','Identitas dan titimangsa']]:p=='wali'||S.user.ps.includes('wali')?[H,['fill','clip','Isi portofolio'],['status','list','Keterisian catatan'],['cetakK','printer','Cetak satu kelas']]:[H,['fill','clip','Isi portofolio']]}
 function go(k){$('#sb').classList.remove('open');if(k=='cetakK')return goPrint(wL().map(x=>x.nis),'fill');S.view=k;render()}
+/* ---------- Sesi: tetap di halaman terakhir saat refresh ---------- */
+const SK='st_sess';
+function saveSess(){try{if(!S.user)return sessionStorage.removeItem(SK);sessionStorage.setItem(SK,JSON.stringify({u:S.user,v:S.view=='print'?S.back:S.view,sel:S.sel,ap:S.ap}))}catch(e){}}
+async function restoreSess(){let o=null;try{o=JSON.parse(sessionStorage.getItem(SK)||'null')}catch(e){}
+ if(!o||!o.u||!o.u.tok)return;
+ try{const u=o.u,d=await api('getData',u.tok,null);if(!d||!d.santri)throw 0;
+  if(u.p=='admin')Object.assign(S,{user:u,santri:d.santri,entri:d.entri||{},akun:d.akun||[],rekap:d.rekap||null,draft:[]});
+  else{const santri=(d.santri||[]).filter(x=>rlf(u,x).length).sort((a,b)=>String(a.kelas).localeCompare(String(b.kelas),'id',{numeric:true})||String(a.nama).localeCompare(String(b.nama),'id'));
+   Object.assign(S,{user:u,santri,entri:d.entri||{},sel:santri.some(x=>x.nis==o.sel)?o.sel:null,ap:o.ap||'',q:'',fk:''})}
+  S.view=menus().some(m=>m[0]==o.v)?o.v:'home';refK&&u.p=='admin'&&refK();
+ }catch(e){S.user=null;try{sessionStorage.removeItem(SK)}catch(x){}}}
 function render(){const u=S.user,sb=$('#sb'),ub=$('#ub');
  if(!u)S.view='login';
  sb.classList.toggle('hidden',!u);sb.hidden=!u;sb.style.display=u?'':'none';if(!u)sb.classList.remove('open');
@@ -148,7 +160,7 @@ function render(){const u=S.user,sb=$('#sb'),ub=$('#ub');
   ${menus().map(([k,i,t])=>`<button class="nv ${S.view==k?'act':''}" onclick="go('${k}')" title="${t}" aria-label="${t}">${ic(i)}<span>${t}</span></button>`).join('')}
   <div class="mt-auto"><button class="nv" onclick="theme()" title="Ganti tema" aria-label="Ganti tema"><span class="lm">${ic('moon')}</span><span class="dm">${ic('sun')}</span><span>Ganti tema</span></button>
   <button class="nv" onclick="logout()" title="Keluar" aria-label="Keluar">${ic('out')}<span>Keluar</span></button></div>`;
- $('#app').innerHTML='<div class="fade">'+({login:vLogin,home:vHome,fill:vFill,print:vPrint,status:vStatus,a_data:aData,a_akun:aAkun,a_ident:aIdent}[S.view])()+'</div>'}
+ $('#app').innerHTML='<div class="fade">'+({login:vLogin,home:vHome,fill:vFill,print:vPrint,status:vStatus,a_data:aData,a_akun:aAkun,a_ident:aIdent}[S.view])()+'</div>';saveSess()}
 document.addEventListener('click',e=>{if(!e.target.closest('#sb'))$('#sb').classList.remove('open')});
 
 /* ---------- Login ---------- */
@@ -260,7 +272,11 @@ const AH=['Kelas','Pihak','Nama','Username','PIN'],rp=()=>String(100000+Math.flo
 const genUser=nm=>{const w=String(nm||'').toLowerCase().split(/\s+/).map(x=>x.replace(/[^a-z0-9]/g,'')).filter(x=>x&&!TTL.test(x)),b=(w[0]||'user').slice(0,10);let u,i=1;do{u=b+String(i++).padStart(2,'0')}while(S.akun.some(a=>nk(a.username)==u&&nk(a.nama)!=nk(nm)));return u};
 const userFor=nm=>(S.akun.find(a=>nk(a.nama)==nk(nm)&&a.username)||{}).username||genUser(nm),pinFor=nm=>(S.akun.find(a=>nk(a.nama)==nk(nm)&&a.pin)||{}).pin||null;
 const PH2=s=>{s=String(s).toLowerCase();return s.includes('wali')?'wali':/muhaf|hafi|halq|tahfi/.test(s)?'hafizh':s.includes('musyrif')?'musyrif':''};
-function aAkun(){const e=S.akun.find(a=>a.id==S.edit)||{p:'wali',kelas:'',nama:'',username:'',pin:''},L=S.akun.filter(a=>!S.fp||a.p==S.fp).sort((a,b)=>nk(a.nama).localeCompare(nk(b.nama))||String(a.kelas).localeCompare(String(b.kelas),'id',{numeric:true}));
+const groupA=arr=>{const m=new Map();arr.forEach(a=>{const k=nk(a.username)||'n|'+nk(a.nama);if(!m.has(k))m.set(k,{nama:a.nama,username:a.username,pin:'',items:[]});const g=m.get(k);if(!g.pin&&a.pin)g.pin=a.pin;g.items.push(a)});
+ const ord=KEYS.reduce((o,k,i)=>(o[k]=i,o),{});
+ return[...m.values()].map(g=>(g.items.sort((a,b)=>ord[a.p]-ord[b.p]||String(a.kelas).localeCompare(String(b.kelas),'id',{numeric:true})),g.id=g.items[0].id,g)).sort((a,b)=>nk(a.nama).localeCompare(nk(b.nama)))};
+function delG(id){const a=S.akun.find(a=>a.id==id);if(!a)return;const R=S.akun.filter(x=>(nk(x.username)||'n|'+nk(x.nama))==(nk(a.username)||'n|'+nk(a.nama)));if(!confirm('Hapus akun '+a.nama+' beserta semua perannya ('+R.length+' peran)?'))return;const ids=new Set(R.map(x=>x.id));S.akun=S.akun.filter(x=>!ids.has(x.id));persistA('Akun dihapus.')}
+function aAkun(){const e=S.akun.find(a=>a.id==S.edit)||{p:'wali',kelas:'',nama:'',username:'',pin:''},L=groupA(S.akun.filter(a=>!S.fp||a.p==S.fp));
  return pg('Akun pengisi',`${ib('down','tplA()','Unduh template akun')}<label class="ib cursor-pointer" title="Unggah template akun" aria-label="Unggah template akun">${ic('up')}<input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="uplA(this.files[0]);this.value=''"></label>${ib('sheet','exportA()','Ekspor akun ke Excel')}${ib('copy','copyAll()','Salin info login semua akun yang tampil')}${ib('wand','genAkun()','Buat akun dari nama di data santri (username dan PIN otomatis)')}`)+
  `<form class="card mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-[auto_9rem_1fr_9rem_8rem_auto] items-end" onsubmit="return saveA(event)">
   <div><div class="l">Pihak (boleh lebih dari satu)</div><div class="flex flex-wrap gap-1.5">${KEYS.map(p=>`<label class="seg"><input type="checkbox" name="ap_p" value="${p}" ${(S.edit?e.p==p:p=='wali')?'checked':''}><span>${PIHAK[p].n}</span></label>`).join('')}</div></div>
@@ -269,9 +285,9 @@ function aAkun(){const e=S.akun.find(a=>a.id==S.edit)||{p:'wali',kelas:'',nama:'
   <div><label class="l" for="ap_u">Username login</label><input id="ap_u" class="inp" required autocapitalize="none" value="${esc(e.username)}"></div>
   <div><label class="l" for="ap_pin">PIN</label><input id="ap_pin" class="inp" placeholder="${S.edit?'kosong = tidak diubah':''}" value="${esc(e.pin)}"></div>
   <div class="flex gap-1.5">${ibs(S.edit?'save':'plus',S.edit?'Simpan perubahan akun':'Tambah akun')}${S.edit?ib('x','S.edit=null;render()','Batal ubah'):''}</div></form>
- <div class="card"><div class="flex items-center gap-2 mb-1"><label for="fp" class="text-sm">Tampilkan</label><select id="fp" class="inp" style="width:12rem" onchange="S.fp=this.value;render()"><option value="">Semua pihak</option>${KEYS.map(p=>`<option value="${p}" ${S.fp==p?'selected':''}>${PIHAK[p].n}</option>`).join('')}</select><span class="text-sm text-mute">${L.length} akun</span></div>
- <div class="overflow-auto" style="max-height:calc(100vh - 17rem)"><table class="tb"><thead><tr><th>Nama</th><th>Pihak</th><th>Kelas</th><th>Username</th><th>PIN</th><th></th></tr></thead><tbody>
- ${L.map(a=>`<tr><td>${esc(a.nama)}</td><td>${PIHAK[a.p].n}</td><td>${esc(a.kelas)}</td><td class="font-mono">${esc(a.username)}</td><td class="font-mono font-semibold">${a.pin?esc(a.pin):'<span class="text-mute" title="PIN belum terbaca. Gunakan Reset PIN.">••••</span>'}</td><td class="text-right whitespace-nowrap">${ib('copy',`copyA('${a.id}')`,'Salin info login untuk dibagikan')} ${ib('key',`resetPin('${a.id}')`,'Reset PIN (acak) lalu salin info login')} ${ib('edit',`S.edit='${a.id}';render();scrollTo(0,0)`,'Ubah akun')} ${ib('trash',`delA('${a.id}')`,'Hapus akun','d')}</td></tr>`).join('')||'<tr><td colspan="6" class="text-mute">Belum ada akun.</td></tr>'}</tbody></table></div></div>`}
+ <div class="card"><div class="flex items-center gap-2 mb-1"><label for="fp" class="text-sm">Tampilkan</label><select id="fp" class="inp" style="width:12rem" onchange="S.fp=this.value;render()"><option value="">Semua pihak</option>${KEYS.map(p=>`<option value="${p}" ${S.fp==p?'selected':''}>${PIHAK[p].n}</option>`).join('')}</select><span class="text-sm text-mute">${L.length} orang, ${S.akun.filter(a=>!S.fp||a.p==S.fp).length} peran</span></div>
+ <div class="overflow-auto" style="max-height:calc(100vh - 17rem)"><table class="tb"><thead><tr><th>Nama</th><th>Peran dan kelas</th><th>Username</th><th>PIN</th><th></th></tr></thead><tbody>
+ ${L.map(g=>`<tr><td>${esc(g.nama)}</td><td>${(()=>{const by={};g.items.forEach(a=>(by[a.p]=by[a.p]||[]).push(a));return KEYS.filter(q=>by[q]).map(q=>`<div class="rl"><span>${PIHAK[q].n} <span class="text-mute">(${by[q].map(a=>esc(a.kelas)).join(', ')})</span></span><span class="rb">${by[q].length==1?ib('edit',`S.edit='${by[q][0].id}';render();scrollTo(0,0)`,'Ubah peran ini','sm')+ib('trash',`delA('${by[q][0].id}')`,'Hapus peran ini','sm d'):''}</span></div>`).join('')})()}</td><td class="font-mono">${esc(g.username)}</td><td class="font-mono font-semibold">${g.pin?esc(g.pin):'<span class="text-mute" title="PIN belum terbaca. Gunakan Reset PIN.">••••</span>'}</td><td class="text-right whitespace-nowrap">${ib('copy',`copyA('${g.id}')`,'Salin info login untuk dibagikan')} ${ib('key',`resetPin('${g.id}')`,'Reset PIN (acak) lalu salin info login')} ${ib('trash',`delG('${g.id}')`,'Hapus akun beserta semua perannya','d')}</td></tr>`).join('')||'<tr><td colspan="5" class="text-mute">Belum ada akun.</td></tr>'}</tbody></table></div></div>`}
 async function persistA(m){try{await api('saveAkun',S.user.tok,S.akun);refK();toast(m);render()}catch(x){toast(x.message||x)}}
 const nid=i=>Date.now().toString(36)+Math.random().toString(36).slice(2,6)+(i||'');
 function saveA(e){e.preventDefault();
@@ -345,7 +361,7 @@ function sheet(s){const c=S.cfg,E=S.entri[s.nis]||{};
 (async()=>{const fv=document.createElement('link');fv.rel='icon';fv.href=LOGO;document.head.appendChild(fv);
  try{if(localStorage.getItem('st_theme')=='d')document.documentElement.classList.add('dark')}catch(e){}
  if(!GAS&&!SB.url)$('#demo').classList.remove('hidden');
- try{const i=await api('getInit');S.cfg=i.cfg;S.kelas=i.kelas}catch(e){toast('Gagal memuat data awal.')}render()})();
+ try{const i=await api('getInit');S.cfg=i.cfg;S.kelas=i.kelas}catch(e){toast('Gagal memuat data awal.')}await restoreSess();render()})();
 </script>
 </body>
 </html>
