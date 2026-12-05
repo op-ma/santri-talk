@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portofolio Santri Talk</title>
+<meta name="theme-color" content="#064436">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Santri Talk">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -45,6 +50,26 @@ table.tb{width:100%;font-size:.95rem}.tb th{text-align:left;padding:.25rem .4rem
 .sheet table{border-collapse:collapse;width:100%}.sheet td,.sheet th{border:1px solid #000;padding:5px 7px;vertical-align:top}
 .sheet th{background:#e7efe9;text-align:center}.sheet .id td{border:0;padding:1px 4px}
 .kop{text-align:center;border-bottom:3px double #064436;padding-bottom:6px;margin-bottom:10px}
+/* ---------- Tampilan laptop / layar lebar ---------- */
+#inst{position:fixed;right:1rem;bottom:1rem;z-index:45;display:flex;align-items:center;gap:.25rem;background:var(--em);color:var(--btnt);border:1px solid var(--gold);border-radius:.7rem;padding:.3rem .35rem .3rem .75rem;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#inst button{color:inherit;font:inherit}#inst .x{width:1.6rem;height:1.6rem;border-radius:.4rem;opacity:.8}#inst .x:hover{background:rgba(255,255,255,.18);opacity:1}
+#ios{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;padding:1rem}#ios .card{max-width:24rem;width:100%}
+@media (min-width:1024px){
+ html{font-size:16px}
+ #sb,#sb:hover,#sb.open{width:13.5rem;box-shadow:none}
+ #wrap.has{margin-left:13.5rem}
+ #app{max-width:1360px;margin-inline:auto;padding:1.25rem 1.75rem}
+ #ub{padding:.6rem 1.75rem 0;max-width:1360px;margin-inline:auto}
+ aside.card.self-start{position:sticky;top:.75rem;max-height:calc(100vh - 1.5rem);overflow:auto}
+ .tb tbody tr:hover td{background:color-mix(in srgb,var(--em) 9%,transparent)}
+ .tb th{position:sticky;top:0;background:var(--card);z-index:1}
+ .tb td,.tb th{padding:.4rem .6rem}
+ .nv{padding:.65rem 1rem}
+ .inp{padding:.35rem .65rem}
+ .card{padding:1rem 1.1rem}
+}
+@media (min-width:1536px){html{font-size:17px}#app,#ub{max-width:1520px}}
+@media (display-mode:standalone){#inst{display:none!important}}
 @media print{@page{size:A4;margin:14mm}body{background:#fff}.noprint{display:none!important}#wrap.has{margin:0}.sheet{box-shadow:none;margin:0;padding:0;width:auto;page-break-after:always}.sheet:last-child{page-break-after:auto}}
 @media (prefers-reduced-motion:no-preference){.fade{animation:f .3s ease}@keyframes f{from{opacity:0}to{opacity:1}}}
 @media (prefers-reduced-motion:reduce){#sb{transition:none}}
@@ -222,7 +247,7 @@ function lst(){const q=(S.q||'').toLowerCase(),mk=new Set(S.santri.map(x=>x.kela
  return L.map(x=>{const r=rl(x);return `<button class="item ${x.nis==S.sel?'act':''}" onclick="S.sel='${esc(x.nis)}';render()"><span>${esc(x.nama)}${mk?` <small class="text-mute">${esc(x.kelas)}</small>`:''}</span><span class="flex gap-1" title="Penanda keterisian">${(r.includes('wali')?KEYS:r).map(p=>`<i class="dot ${fl(x.nis,p)?'on':''}"></i>`).join('')}</span></button>`}).join('')||`<p class="text-mute text-sm">Belum ada santri yang tercatat atas nama ${esc(S.user.nama)}. Minta admin memeriksa nama di data santri dan akun.</p>`}
 function vFill(){const ps=S.user.ps,P=PIHAK[ps[0]],w=ps.length==1&&new Set(S.santri.map(x=>x.kelas)).size<=1,ks=[...new Set(S.santri.map(x=>x.kelas))],mk=ks.length>1;
  return pg(w?`Kelas ${esc(S.santri.length?S.santri[0].kelas:'')} <span class="text-base font-normal text-mute">sebagai ${P.n}: ${P.a}</span>`:`Santri binaan <span class="text-base font-normal text-mute">sebagai ${ps.map(q=>PIHAK[q].n).join(', ')}. ${S.santri.length} santri${mk?' dari '+ks.length+' kelas':''}</span>`)+
- `<div class="grid md:grid-cols-[15rem_1fr] gap-3"><aside class="card self-start"><input class="inp mb-1.5" placeholder="Cari nama santri" aria-label="Cari nama santri" value="${esc(S.q)}" oninput="S.q=this.value;$('#lst').innerHTML=lst()">
+ `<div class="grid md:grid-cols-[15rem_1fr] xl:grid-cols-[19rem_1fr] gap-3"><aside class="card self-start"><input class="inp mb-1.5" placeholder="Cari nama santri" aria-label="Cari nama santri" value="${esc(S.q)}" oninput="S.q=this.value;$('#lst').innerHTML=lst()">
  ${mk?`<select class="inp mb-1.5" aria-label="Filter kelas" onchange="S.fk=this.value;$('#lst').innerHTML=lst()"><option value="">Semua kelas</option>${ks.map(k=>`<option ${S.fk==k?'selected':''}>${esc(k)}</option>`).join('')}</select>`:''}
  <div id="lst" class="overflow-auto" style="max-height:calc(100vh - 9rem)">${lst()}</div></aside><section class="card">${S.sel?vForm():'<p class="text-mute">Pilih santri di daftar untuk mulai mengisi.</p>'}</section></div>`}
 function vForm(){const s=S.santri.find(x=>x.nis==S.sel),r0=rl(s),p=AP(s),P=PIHAK[p],e=(S.entri[s.nis]||{})[p]||{r:{}},E=S.entri[s.nis]||{},man=!!e.desc&&e.desc!==mkDesc(s.nama,p,e.r||{},e.data||'');
@@ -377,6 +402,38 @@ function sheet(s){const c=S.cfg,E=S.entri[s.nis]||{};
  try{if(localStorage.getItem('st_theme')=='d')document.documentElement.classList.add('dark')}catch(e){}
  if(!GAS&&!SB.url)$('#demo').classList.remove('hidden');
  try{const i=await api('getInit');S.cfg=i.cfg;S.kelas=i.kelas}catch(e){toast('Gagal memuat data awal.')}await restoreSess();render()})();
+</script>
+<script>
+/* ---------- Pasang aplikasi (HP dan laptop) ---------- */
+(function(){
+ const $$=id=>document.getElementById(id);
+ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const KX='st_inst_x';let dp=null;
+ const hid=()=>{try{return Date.now()-(+localStorage.getItem(KX)||0)<6048e5}catch(e){return false}};
+ const icon=(sz,pad)=>new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d');x.fillStyle='#064436';x.fillRect(0,0,sz,sz);const w=sz*(1-2*pad);x.drawImage(im,sz*pad,sz*pad,w,w);res(c.toDataURL('image/png'))};im.onerror=()=>res(null);im.src=LOGO});
+ async function manifest(){try{const [a,b]=await Promise.all([icon(192,.16),icon(512,.16)]);if(!a||!b)return;
+  const base=location.href.split('#')[0].split('?')[0];
+  const m={name:'Portofolio Santri Talk',short_name:'Santri Talk',description:'Portofolio dan Cermin Diri Santri, Pesantren Al-Ma\'tuq',start_url:base,scope:new URL('./',base).href,display:'standalone',background_color:'#04150f',theme_color:'#064436',lang:'id',icons:[{src:a,sizes:'192x192',type:'image/png',purpose:'any maskable'},{src:b,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+  const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.appendChild(l);
+  const t=document.createElement('link');t.rel='apple-touch-icon';t.href=a;document.head.appendChild(t)}catch(e){}}
+ function btn(){if(standalone()||hid()||$$('inst'))return;
+  const d=document.createElement('div');d.id='inst';d.className='noprint';
+  d.innerHTML='<button type="button" id="instgo" class="font-semibold">Pasang aplikasi</button><button type="button" class="x" id="instx" aria-label="Tutup" title="Tutup">&times;</button>';
+  document.body.appendChild(d);
+  $$('instgo').onclick=async()=>{if(dp){dp.prompt();try{await dp.userChoice}catch(e){}dp=null;d.remove()}else if(ios)tip()};
+  $$('instx').onclick=()=>{try{localStorage.setItem(KX,Date.now())}catch(e){}d.remove()}}
+ function tip(){const o=document.createElement('div');o.id='ios';o.className='noprint';
+  o.innerHTML='<div class="card"><h3 class="text-lg font-semibold mb-1">Pasang di iPhone atau iPad</h3><ol class="list-decimal pl-5 space-y-1"><li>Buka halaman ini di Safari.</li><li>Ketuk ikon Bagikan (kotak dengan panah ke atas).</li><li>Pilih <b>Tambahkan ke Layar Utama</b>, lalu ketuk Tambah.</li></ol><div class="text-right mt-2"><button type="button" class="tab act" id="iosx">Mengerti</button></div></div>';
+  document.body.appendChild(o);const c=()=>o.remove();$$('iosx').onclick=c;o.onclick=e=>{if(e.target===o)c()}}
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;btn()});
+ window.addEventListener('appinstalled',()=>{const d=$$('inst');if(d)d.remove();dp=null});
+ manifest();
+ if(ios&&!standalone()&&/safari/i.test(navigator.userAgent)&&!/crios|fxios/i.test(navigator.userAgent))btn();
+ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ /* Ctrl+S / Cmd+S menyimpan isian yang sedang dibuka */
+ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='s'){const f=document.getElementById('f');if(f){e.preventDefault();f.requestSubmit()}}});
+})();
 </script>
 </body>
 </html>
