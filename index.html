@@ -111,7 +111,7 @@ const pg=(t,a='')=>`<div class="flex items-center justify-between gap-2 mb-2"><h
 
 const PIHAK={
  wali:{n:'Wali Kelas',a:'Akademik & Sikap di Kelas',ph:'Contoh: peningkatan pesat di mapel Fiqih dan nilai ASTS 85',ind:[['nilai','Capaian nilai akademik'],['aktif','Keaktifan dan semangat belajar'],['sikap','Sikap dan adab di kelas']]},
- hafizh:{n:'Muhafizh Halqoh',a:'Tahfizh, Tajwid, Murajaah & Kedisiplinan',ph:'Contoh: tambahan hafalan 2 juz.',ind:[['hafal','Penambahan hafalan'],['tajwid','Kualitas tajwid'],['muraj',"Konsistensi murajaah dan tasmi'"],['disiplin','Kedisiplinan dan keaktifan']],fx:[['jml','Jumlah hafalan','Contoh: 3 juz 5 halaman']]},
+ hafizh:{n:'Muhafizh Halqoh',a:'Tahfizh & Murajaah',ph:'Contoh: tambahan hafalan 2 juz.',ind:[['hafal','Penambahan hafalan'],['tajwid','Kualitas tajwid'],['muraj',"Konsistensi murajaah dan tasmi'"],['disiplin','Kedisiplinan dan keaktifan']],fx:[['jml','Jumlah hafalan','Contoh: 3 juz 5 halaman']]},
  musyrif:{n:'Musyrif Kamar',a:'Ibadah, Adab & Kemandirian',ph:'Contoh: shalat berjamaah hadir 95 persen.',ind:[['jamaah','Shalat berjamaah tepat waktu'],['bersih','Kebersihan dan kerapian'],['mandiri','Kemandirian'],['bahasa','Penggunaan bahasa resmi'],['patuh','Kepatuhan dan kedisiplinan']]}
 };
 const LV=['sangat baik','baik','cukup','masih perlu ditingkatkan'],LB=['Sangat baik','Baik','Cukup','Perlu ditingkatkan'];
@@ -157,6 +157,16 @@ const chip=()=>`<span class="flex items-center gap-1.5 max-w-[16rem] sm:max-w-xs
 const tb=()=>`<button class="ib" onclick="theme()" title="Ganti tema terang atau gelap" aria-label="Ganti tema terang atau gelap"><span class="lm">${ic('moon')}</span><span class="dm">${ic('sun')}</span></button>`;
 
 function mkDesc(nama,p,r,dt){const c=[];
+ PIHAK[p].ind.forEach(([k,t])=>{if(r[k]!==undefined&&r[k]!==''&&LV[+r[k]]){const v=+r[k];c.push({g:v>1?1:0,s:t.toLowerCase()+' '+(v==2?'cukup baik':v==3?'masih perlu ditingkatkan':LV[v])})}});
+ dt=(dt||'').trim().replace(/[.\s]+$/,'');
+ const seg=[];c.forEach(x=>{const l=seg[seg.length-1];if(l&&l.g==x.g)l.a.push(x.s);else seg.push({g:x.g,a:[x.s]})});
+ const jn=a=>a.length<2?a[0]:a.length==2?a[0]+' dan '+a[1]:a.slice(0,-1).join(', ')+', dan '+a[a.length-1];
+ let o=seg.map((x,i)=>(i==0?'':x.g?', namun ':', sedangkan ')+jn(x.a)).join('');
+ if(o)o=o[0].toUpperCase()+o.slice(1)+'.';
+ if(dt)o+=(o?' Hal ini ditunjukkan oleh ':'')+(o?dt[0].toLowerCase()+dt.slice(1):dt[0].toUpperCase()+dt.slice(1))+'.';
+ return o}
+
+function mkDescOld(nama,p,r,dt){const c=[];
  PIHAK[p].ind.forEach(([k,t])=>{if(r[k]!==undefined&&r[k]!==''){const v=+r[k];c.push({v,s:t.toLowerCase()+' '+(v==2?'cukup baik':v==3?'masih perlu ditingkatkan':LV[v])})}});
  dt=(dt||'').trim().replace(/[.\s]+$/,'');
  let o='';
@@ -265,7 +275,7 @@ function vFill(){const ps=S.user.ps,P=PIHAK[ps[0]],w=ps.length==1&&new Set(S.san
  `${pickM()}<div class="grid md:grid-cols-[15rem_1fr] xl:grid-cols-[19rem_1fr] gap-3"><aside class="card self-start hidden md:block"><input class="inp mb-1.5" placeholder="Cari nama santri" aria-label="Cari nama santri" value="${esc(S.q)}" oninput="S.q=this.value;$('#lst').innerHTML=lst()">
  ${mk?`<select class="inp mb-1.5" aria-label="Filter kelas" onchange="S.fk=this.value;$('#lst').innerHTML=lst()"><option value="">Semua kelas</option>${ks.map(k=>`<option ${S.fk==k?'selected':''}>${esc(k)}</option>`).join('')}</select>`:''}
  <div id="lst" class="overflow-auto" style="max-height:calc(100vh - 9rem)">${lst()}</div></aside><section class="card">${S.sel?vForm():'<p class="text-mute">Pilih santri di daftar untuk mulai mengisi.</p>'}</section></div>`}
-function vForm(){const s=S.santri.find(x=>x.nis==S.sel),r0=rl(s),p=AP(s),P=PIHAK[p],e=(S.entri[s.nis]||{})[p]||{r:{}},E=S.entri[s.nis]||{},man=!!e.desc&&e.desc!==mkDesc(s.nama,p,e.r||{},e.data||'');
+function vForm(){const s=S.santri.find(x=>x.nis==S.sel),r0=rl(s),p=AP(s),P=PIHAK[p],e=(S.entri[s.nis]||{})[p]||{r:{}},E=S.entri[s.nis]||{},man=!!e.desc&&e.desc!==mkDesc(s.nama,p,e.r||{},e.data||'')&&e.desc!==mkDescOld(s.nama,p,e.r||{},e.data||'');
  const oth=KEYS.filter(q=>q!=p&&E[q]?.catatan).map(q=>`<p class="mt-1"><b>${PIHAK[q].n}:</b> ${esc(E[q].catatan)}</p>`).join('');
  return `<form id="f" oninput="pv()" onsubmit="return sv(event)"><div class="flex items-start justify-between gap-2"><div><h3 class="text-xl font-semibold leading-tight">${esc(s.nama)}</h3>
  <p class="text-mute text-sm">NIS ${esc(s.nis)}. Wali kelas: ${esc(s.wali)}. Muhafizh: ${esc(s.hafizh)}. Musyrif kamar: ${esc(s.musyrif)}.</p></div>
