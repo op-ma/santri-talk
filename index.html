@@ -218,14 +218,14 @@ function mkDescOld(nama,p,r,dt){const c=[];
  return o}
 
 /* ---------- Kerangka: sidebar auto-hide + render ---------- */
-function menus(){const p=S.user.p,H=['home','home','Beranda'];return p=='markaz'?[H,['a_data','db','Data santri'],['a_akun','users','Akun pengisi']]:p=='admin'?[H,['a_data','db','Data santri'],['a_akun','users','Akun pengisi'],['a_markaz','key','Akun markaz'],['a_ident','inst','Identitas dan titimangsa']]:p=='wali'||S.user.ps.includes('wali')?[H,['fill','clip','Isi portofolio'],['status','list','Keterisian catatan'],['cetakK','printer','Cetak satu kelas'],...(S.user.ps.some(q=>q!='wali')?[['lihat','eye','Lihat portofolio']]:[]),['a_ident','inst','Identitas dan titimangsa'],['akun','user','Akun saya']]:[H,['fill','clip','Isi portofolio'],['lihat','eye','Lihat portofolio'],['akun','user','Akun saya']]}
+function menus(){const p=S.user.p,H=['home','home','Beranda'];return p=='markaz'?[H,['lihat','eye','Lihat portofolio'],['a_data','db','Data santri'],['a_akun','users','Akun pengisi']]:p=='admin'?[H,['a_data','db','Data santri'],['a_akun','users','Akun pengisi'],['a_markaz','key','Akun markaz'],['a_ident','inst','Identitas dan titimangsa']]:p=='wali'||S.user.ps.includes('wali')?[H,['fill','clip','Isi portofolio'],['status','list','Keterisian catatan'],['cetakK','printer','Cetak satu kelas'],...(S.user.ps.some(q=>q!='wali')?[['lihat','eye','Lihat portofolio']]:[]),['a_ident','inst','Identitas dan titimangsa'],['akun','user','Akun saya']]:[H,['fill','clip','Isi portofolio'],['lihat','eye','Lihat portofolio'],['akun','user','Akun saya']]}
 function go(k){S.lb=null;if(innerWidth<1024)sbSet(false,1);if(k=='cetakK')return goPrint(wL().map(x=>x.nis),'fill');if(k=='a_markaz'){S.mk=null;S.mkEdit='';S.view=k;render();mkLoad();return}S.view=k;render()}
 /* ---------- Sesi: tetap di halaman terakhir saat refresh ---------- */
 const SK='st_sess';
 function saveSess(){try{if(!S.user)return sessionStorage.removeItem(SK);sessionStorage.setItem(SK,JSON.stringify({u:S.user,v:S.view=='print'?S.back:S.view,sel:S.sel,ap:S.ap}))}catch(e){}}
 async function restoreSess(){let o=null;try{o=JSON.parse(sessionStorage.getItem(SK)||'null')}catch(e){}
  if(!o||!o.u||!o.u.tok)return;
- if(o.u.p=='markaz'){try{const d=await api('markazGet',o.u.tok);Object.assign(S,{user:{p:'markaz',tok:o.u.tok,nama:d.nama,kelas:d.kelas||[]},santri:d.santri||[],akun:d.akun||[],entri:{},draft:[]});refK();S.view=menus().some(m=>m[0]==o.v)?o.v:'home'}catch(e){S.user=null;try{sessionStorage.removeItem(SK)}catch(x){}}return}
+ if(o.u.p=='markaz'){try{const d=await api('markazGet',o.u.tok);Object.assign(S,{user:{p:'markaz',tok:o.u.tok,nama:d.nama,kelas:d.kelas||[]},santri:d.santri||[],akun:d.akun||[],entri:d.entri||{},mkE:!!d.entri,mkF:false,draft:[]});mkEntri();refK();S.view=menus().some(m=>m[0]==o.v)?o.v:'home'}catch(e){S.user=null;try{sessionStorage.removeItem(SK)}catch(x){}}return}
  try{const u=o.u,d=await api('getData',u.tok,null);if(!d||!d.santri)throw 0;
   if(u.p=='admin')Object.assign(S,{user:u,santri:d.santri,entri:d.entri||{},akun:d.akun||[],rekap:d.rekap||null,draft:[]});
   else{const santri=(d.santri||[]).filter(x=>rlf(u,x).length).sort((a,b)=>String(a.kelas).localeCompare(String(b.kelas),'id',{numeric:true})||String(a.nama).localeCompare(String(b.nama),'id'));
@@ -284,7 +284,7 @@ const curP=()=>{const s=S.santri.find(x=>x.nis==S.sel);return s?AP(s):S.user.p};
 const wKelas=()=>[...new Set(S.user.roles.filter(r=>r.p=='wali').map(r=>r.k))],wL=()=>S.santri.filter(x=>wKelas().includes(x.kelas));
 async function doLogin(e){e.preventDefault();
  try{const r=await api('login',$('#ln').value.trim(),$('#lpin').value);if(!r.ok)return toast(r.msg||'Gagal masuk.');
-  if(r.role=='markaz'){const d=await api('markazGet',r.token);Object.assign(S,{user:{p:'markaz',tok:r.token,nama:d.nama,kelas:d.kelas||[]},santri:d.santri||[],akun:d.akun||[],entri:{},view:'home',draft:[]});refK();render();return false}
+  if(r.role=='markaz'){const d=await api('markazGet',r.token);Object.assign(S,{user:{p:'markaz',tok:r.token,nama:d.nama,kelas:d.kelas||[]},santri:d.santri||[],akun:d.akun||[],entri:d.entri||{},mkE:!!d.entri,mkF:false,view:'home',draft:[]});mkEntri();refK();render();return false}
   const d=await api('getData',r.token,null),ps=KEYS.filter(q=>r.roles.some(x=>x.p==q)),u={p:ps.includes('wali')?'wali':ps[0],tok:r.token,nama:r.nama,roles:r.roles,ps};
   const santri=(d.santri||[]).filter(x=>rlf(u,x).length).sort((a,b)=>String(a.kelas).localeCompare(String(b.kelas),'id',{numeric:true})||String(a.nama).localeCompare(String(b.nama),'id'));
   try{const o=await api('cfgSaya',u.tok);S.cfgS=(o&&o.cfg)||{}}catch(e){S.cfgS={}}
@@ -323,7 +323,14 @@ document.addEventListener('dblclick',e=>{let i=e.target;if(i.tagName!='INPUT'){c
 function hMarkaz(){const u=S.user,G=groupA(S.akun);
  return pg('Beranda')+`<div class="card mb-3"><div class="text-lg font-semibold">Assalamu'alaikum, ${esc(u.nama)}</div><div class="flex flex-wrap gap-1.5 mt-1">${(u.kelas||[]).map(k=>`<span class="px-2 rounded-lg text-sm" style="border:1px solid var(--gold)">${esc(k)}</span>`).join('')}</div></div>
  <div class="grid sm:grid-cols-3 gap-2">${stat('Pengisi',G.length)}${stat('Peran akun',S.akun.length)}${stat('Santri',S.santri.length)}</div>
- <p class="mt-3 text-mute">Atur akun pengisi untuk kelas markaz Anda lewat menu Akun pengisi.</p>`}
+ ${hMkProg()}<p class="mt-3 text-mute">Atur akun pengisi untuk kelas markaz Anda lewat menu Akun pengisi.</p>`}
+function hMkProg(){if(S.mkF)return '<div class="card mt-3 text-sm text-mute">Progres pengisian belum bisa ditampilkan karena server belum mengirim data isian untuk akun markaz.</div>';
+ const R=rekapOf(),ks=[...new Set(S.santri.map(x=>x.kelas))].sort((a,b)=>String(a).localeCompare(String(b),'id',{numeric:true})),tot=p=>ks.reduce((n,k)=>n+((R[k]||{})[p]||0),0);
+ return `<div class="card mt-3"><h3 class="font-semibold mb-2">Keterisian seluruh kelas markaz</h3><div class="grid sm:grid-cols-3 gap-4">${KEYS.map(p=>`<div><div class="text-sm">${PIHAK[p].n}</div>${bar(tot(p),S.santri.length)}</div>`).join('')}</div></div>
+ <div class="card mt-3 overflow-auto"><h3 class="font-semibold mb-2">Keterisian per kelas</h3><table class="tb"><thead><tr><th>Kelas</th><th>Santri</th>${KEYS.map(p=>`<th>${PIHAK[p].n}</th>`).join('')}</tr></thead><tbody>${ks.map(k=>{const r=R[k]||{},n=S.santri.filter(x=>x.kelas==k).length;return `<tr><td>${esc(k)}</td><td>${n}</td>${KEYS.map(p=>`<td style="min-width:9rem">${bar(r[p]||0,n)}</td>`).join('')}</tr>`}).join('')||'<tr><td colspan="5" class="text-mute">Belum ada data santri.</td></tr>'}</tbody></table></div>`}
+async function mkEntri(){if(S.user.p!='markaz'||S.mkE||S.mkT)return;S.mkT=1;
+ try{const d=await api('getData',S.user.tok,null);if(d&&d.entri){const ns=new Set(S.santri.map(x=>String(x.nis)));S.entri={};Object.keys(d.entri).forEach(n=>{if(ns.has(String(n)))S.entri[n]=d.entri[n]});S.mkE=1}}catch(e){}
+ S.mkT=0;S.mkF=!S.mkE;if(S.user&&(S.view=='lihat'||S.view=='home'))render()}
 async function mkLoad(){try{S.mk=await api('markazList',S.user.tok)||[]}catch(x){S.mk=[];toast(x.message||x)}if(S.view=='a_markaz')render()}
 function mkTxt(m){return `*Santri Talk, ${S.cfg.nama||''}*\nAkun Markaz ${m.nama}\nKelas: ${(m.kelas||[]).join(', ')}\n\nUsername: ${m.username}\nPIN: ${m.pin}\n\nMasuk lewat: ${LINK()}\nKetik username dan PIN di atas.`}
 function aMarkaz(){if(!S.mk)return pg('Akun markaz')+'<div class="card text-mute">Memuat...</div>';
@@ -650,11 +657,17 @@ async function resetC(){if(!confirm('Kembalikan identitas akun Anda ke pengatura
 const bolehCetak=n=>{const x=S.santri.find(z=>z.nis==n);return !!x&&S.user.p=='wali'&&wKelas().includes(x.kelas)};
 function goPrint(l,b){if(S.user.p!='wali')return toast('Cetak hanya untuk wali kelas.');l=l.filter(bolehCetak);if(!l.length)return toast('Cetak hanya untuk santri di kelas yang Anda walikan.');S.pr=l;S.back=b;S.view='print';render();scrollTo(0,0)}
 /* ---------- Lihat portofolio (tanpa cetak) untuk muhafizh dan musyrif ---------- */
-function goLihat(n){S.lh=n;S.lb='fill';S.view='lihat';render();scrollTo(0,0)}
-function lhGo(d){const i=S.santri.findIndex(x=>x.nis==S.lh),n=S.santri[i+d];if(n){S.lh=n.nis;render();scrollTo(0,0)}}
-function vLihat(){if(!S.santri.length)return pg('Lihat portofolio')+'<div class="card text-mute">Belum ada santri.</div>';
- if(!S.santri.some(x=>x.nis==S.lh))S.lh=S.santri[0].nis;const i=S.santri.findIndex(x=>x.nis==S.lh),s=S.santri[i];
- return pg('Lihat portofolio',S.lb?ib('back',"S.lb=null;S.view='fill';render()",'Kembali ke isi portofolio'):'')+`<div class="card noprint mb-3"><div class="flex items-center gap-1.5"><button type="button" class="ib" onclick="lhGo(-1)" ${i>0?'':'disabled style="opacity:.4"'} aria-label="Santri sebelumnya" title="Sebelumnya">&lsaquo;</button><select class="inp" aria-label="Pilih santri" onchange="S.lh=this.value;render();scrollTo(0,0)">${S.santri.map(x=>`<option value="${esc(x.nis)}" ${x.nis==S.lh?'selected':''}>${esc(x.nama)} (${esc(x.kelas)})</option>`).join('')}</select><button type="button" class="ib" onclick="lhGo(1)" ${i<S.santri.length-1?'':'disabled style="opacity:.4"'} aria-label="Santri berikutnya" title="Berikutnya">&rsaquo;</button></div><p class="text-xs text-mute mt-1">Tampilan saja. Pencetakan hanya tersedia untuk wali kelas.</p></div>`+sheet(s,S.user.ps)}
+function goLihat(n){S.lh=n;S.lk='';S.lb='fill';S.view='lihat';render();scrollTo(0,0)}
+function lhGo(d){const L=lhL(),i=L.findIndex(x=>x.nis==S.lh),n=L[i+d];if(n){S.lh=n.nis;render();scrollTo(0,0)}}
+const lhL=()=>{let L=S.santri;if(S.user.roles)L=L.filter(x=>!rl(x).includes('wali'));if(S.lk)L=L.filter(x=>x.kelas==S.lk);return L};
+function vLihat(){const mkz=S.user.p=='markaz',T='Lihat portofolio',bk=S.lb?ib('back',"S.lb=null;S.view='fill';render()",'Kembali ke isi portofolio'):'',
+ ks=[...new Set(S.santri.filter(x=>!S.user.roles||!rl(x).includes('wali')).map(x=>x.kelas))].sort((a,b)=>String(a).localeCompare(String(b),'id',{numeric:true}));
+ if(S.lk&&!ks.includes(S.lk))S.lk='';
+ const note=mkz&&S.mkF?'<div class="card mb-3 text-sm">Hasil pengisian belum diterima dari server untuk akun markaz, jadi kolom catatan tampak kosong. Fungsi <b>st_markaz_get</b> perlu menyertakan data isian (entri) untuk kelas markaz ini.</div>':'',
+ L=lhL();
+ if(!L.length)return pg(T,bk)+note+`<div class="card text-mute">${mkz?'Belum ada santri.':'Belum ada santri yang Anda nilai di kelas lain.'}</div>`;
+ if(!L.some(x=>x.nis==S.lh))S.lh=L[0].nis;const i=L.findIndex(x=>x.nis==S.lh),s=L[i],ps=S.user.roles?rl(s):[];
+ return pg(T,bk)+note+`<div class="card noprint mb-3">${ks.length>1?`<select class="inp mb-1.5" aria-label="Filter kelas" onchange="S.lk=this.value;render()"><option value="">Semua kelas</option>${ks.map(k=>`<option ${S.lk==k?'selected':''}>${esc(k)}</option>`).join('')}</select>`:''}<div class="flex items-center gap-1.5"><button type="button" class="ib" onclick="lhGo(-1)" ${i>0?'':'disabled style="opacity:.4"'} aria-label="Santri sebelumnya" title="Sebelumnya">&lsaquo;</button><select class="inp" aria-label="Pilih santri" onchange="S.lh=this.value;render();scrollTo(0,0)">${L.map(x=>`<option value="${esc(x.nis)}" ${x.nis==S.lh?'selected':''}>${esc(x.nama)} (${esc(x.kelas)})</option>`).join('')}</select><button type="button" class="ib" onclick="lhGo(1)" ${i<L.length-1?'':'disabled style="opacity:.4"'} aria-label="Santri berikutnya" title="Berikutnya">&rsaquo;</button></div><p class="text-xs text-mute mt-1">Tampilan saja. Pencetakan hanya tersedia untuk wali kelas.</p></div>`+sheet(s,ps.length?ps:S.user.ps)}
 function vPrint(){return `<div class="noprint flex items-center gap-1.5 mb-3">${ib('back','S.view=S.back;render()','Kembali')}${ib('printer','print()','Cetak','p')}<span class="text-sm text-mute ml-1">${S.pr.length} lembar</span></div>`+S.pr.filter(bolehCetak).map(n=>sheet(S.santri.find(x=>x.nis==n))).join('')}
 function asp(p,x){const r=x.r||{},P=PIHAK[p],L=[];
  P.ind.forEach(([k,t])=>{if(r[k]!==undefined&&r[k]!==''&&LV[+r[k]])L.push(`${t} (<b><i>${LV[+r[k]]}</i></b>)`)});
