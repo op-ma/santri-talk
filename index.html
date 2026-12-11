@@ -114,6 +114,7 @@ html:not(.adm) #sb .nv[onclick*="sbToggle"]{padding:.45rem .6rem!important}
 #sb:not(.open) .nv>span:not(.lm):not(.dm){display:none}
 html:not(.adm) #sb:not(.open) .nv,html:not(.adm) #sb:not(.open) .nv[onclick*="sbToggle"]{padding-left:.65rem!important;padding-right:0!important}
 @media (display-mode:standalone){#inst{display:none!important}}
+.sheet .ob td:nth-child(n+3){text-align:justify;text-justify:inter-word;text-align-last:left;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;word-break:normal;font-size:11.5pt;line-height:1.3}
 @media print{@page{size:A4;margin:14mm}body{background:#fff}.noprint{display:none!important}#wrap.has,#wrap.has.sbo{margin:0}.sheet{box-shadow:none;margin:0;padding:0;width:auto;page-break-after:always}.sheet:last-child{page-break-after:auto}}
 @media (prefers-reduced-motion:no-preference){.fade{animation:f .3s ease}@keyframes f{from{opacity:0}to{opacity:1}}}
 @media (prefers-reduced-motion:reduce){#sb{transition:none}}
@@ -181,7 +182,7 @@ const demo={
   if(n&&n!==old){A.forEach(a=>a.nama=n);mem.santri.forEach(x=>['wali','hafizh','musyrif'].forEach(k=>{if(nk(x[k])==nk(old))x[k]=n}))}return{ok:1,nama:n||old}}};
 /* Mode Supabase: isi URL dan kunci publik proyek (lihat petunjuk). Jika kosong, aplikasi memakai Apps Script atau mode demo. */
 const SB={url:'https://cgndnwazirvnzgyduggp.supabase.co',key:'sb_publishable_SYbYEn_HKP8pDwk4F2mSmA_TaymDy_2'};
-const RPC={getInit:['st_init'],login:['st_login_user','p_username','p_pin'],adminLogin:['st_admin_login','p_pin'],getData:['st_get_data','p_token','p_kelas'],saveSantri:['st_save_santri','p_token','p_rows'],saveAkun:['st_save_akun','p_token','p_list'],saveEntri:['st_save_entri','p_token','p_nis','p_pihak','p_obj'],saveCfg:['st_save_cfg','p_token','p_cfg'],ubahAkun:['st_ubah_akun','p_token','p_nama','p_pin_lama','p_pin_baru'],markazGet:['st_markaz_get','p_token'],cfgSaya:['st_cfg_saya','p_token'],markazSaveAkun:['st_markaz_save_akun','p_token','p_list','p_ren'],markazList:['st_markaz_list','p_token'],markazSetPengisi:['st_markaz_set_pengisi','p_token','p_rows'],markazSave:['st_markaz_save','p_token','p_list']};
+const RPC={getInit:['st_init'],login:['st_login_user','p_username','p_pin'],adminLogin:['st_admin_login','p_pin'],getData:['st_get_data','p_token','p_kelas'],saveSantri:['st_save_santri','p_token','p_rows'],saveAkun:['st_save_akun','p_token','p_list'],saveEntri:['st_save_entri','p_token','p_nis','p_pihak','p_obj'],saveCfg:['st_save_cfg','p_token','p_cfg'],ubahAkun:['st_ubah_akun','p_token','p_nama','p_pin_lama','p_pin_baru'],markazGet:['st_markaz_get','p_token'],cfgSaya:['st_cfg_saya','p_token'],cfgSemua:['st_cfg_semua','p_token'],entriKelas:['st_entri_kelas','p_token','p_kelas'],markazSaveAkun:['st_markaz_save_akun','p_token','p_list','p_ren'],markazList:['st_markaz_list','p_token'],markazSetPengisi:['st_markaz_set_pengisi','p_token','p_rows'],markazSave:['st_markaz_save','p_token','p_list']};
 async function sbCall(fn,a){const [n,...k]=RPC[fn],b={},hd={apikey:SB.key,'Content-Type':'application/json'};k.forEach((x,i)=>b[x]=a[i]===undefined?null:a[i]);
  if(!SB.key.startsWith('sb_'))hd.Authorization='Bearer '+SB.key;
  const r=await fetch(SB.url.replace(/\/$/,'')+'/rest/v1/rpc/'+n,{method:'POST',headers:hd,body:JSON.stringify(b)}),j=await r.json().catch(()=>null);
@@ -228,12 +229,12 @@ const SK='st_sess';
 function saveSess(){try{if(!S.user)return sessionStorage.removeItem(SK);sessionStorage.setItem(SK,JSON.stringify({u:S.user,v:S.view=='print'?S.back:S.view,sel:S.sel,ap:S.ap}))}catch(e){}}
 async function restoreSess(){let o=null;try{o=JSON.parse(sessionStorage.getItem(SK)||'null')}catch(e){}
  if(!o||!o.u||!o.u.tok)return;
- if(o.u.p=='markaz'){try{const d=await api('markazGet',o.u.tok);Object.assign(S,{user:{p:'markaz',tok:o.u.tok,nama:d.nama,kelas:d.kelas||[]},santri:d.santri||[],akun:d.akun||[],entri:d.entri||{},mkE:!!d.entri,mkF:false,draft:[]});cfgW(d);mkEntri();refK();S.view=menus().some(m=>m[0]==o.v)?o.v:'home'}catch(e){S.user=null;try{sessionStorage.removeItem(SK)}catch(x){}}return}
+ if(o.u.p=='markaz'){try{const d=await api('markazGet',o.u.tok);Object.assign(S,{user:{p:'markaz',tok:o.u.tok,nama:d.nama,kelas:d.kelas||[]},santri:d.santri||[],akun:d.akun||[],entri:d.entri||{},mkE:!!d.entri,mkF:false,draft:[]});loadCfgs();mkEntri();refK();S.view=menus().some(m=>m[0]==o.v)?o.v:'home'}catch(e){S.user=null;try{sessionStorage.removeItem(SK)}catch(x){}}return}
  try{const u=o.u,d=await api('getData',u.tok,null);if(!d||!d.santri)throw 0;
-  if(u.p=='admin'){Object.assign(S,{user:u,santri:d.santri,entri:d.entri||{},akun:d.akun||[],rekap:d.rekap||null,draft:[]});cfgW(d)}
+  if(u.p=='admin'){Object.assign(S,{user:u,santri:d.santri,entri:d.entri||{},akun:d.akun||[],rekap:d.rekap||null,draft:[]});loadCfgs()}
   else{const santri=(d.santri||[]).filter(x=>rlf(u,x).length).sort((a,b)=>String(a.kelas).localeCompare(String(b.kelas),'id',{numeric:true})||String(a.nama).localeCompare(String(b.nama),'id'));
    try{const c=await api('cfgSaya',u.tok);S.cfgS=(c&&c.cfg)||{}}catch(e){S.cfgS={}}
-   Object.assign(S,{user:u,santri,entri:d.entri||{},sel:santri.some(x=>x.nis==o.sel)?o.sel:null,ap:o.ap||'',q:'',fk:''})}
+   Object.assign(S,{user:u,santri,entri:d.entri||{},sel:santri.some(x=>x.nis==o.sel)?o.sel:null,ap:o.ap||'',q:'',fk:''});loadCfgs()}
   S.view=menus().some(m=>m[0]==o.v)?o.v:'home';refK&&u.p=='admin'&&refK();
  }catch(e){S.user=null;try{sessionStorage.removeItem(SK)}catch(x){}}}
 /* ---------- Menu samping: buka atau tutup manual ---------- */
@@ -287,14 +288,14 @@ const curP=()=>{const s=S.santri.find(x=>x.nis==S.sel);return s?AP(s):S.user.p};
 const wKelas=()=>[...new Set(S.user.roles.filter(r=>r.p=='wali').map(r=>r.k))],wL=()=>S.santri.filter(x=>wKelas().includes(x.kelas));
 async function doLogin(e){e.preventDefault();
  try{const r=await api('login',$('#ln').value.trim(),$('#lpin').value);if(!r.ok)return toast(r.msg||'Gagal masuk.');
-  if(r.role=='markaz'){const d=await api('markazGet',r.token);Object.assign(S,{user:{p:'markaz',tok:r.token,nama:d.nama,kelas:d.kelas||[]},santri:d.santri||[],akun:d.akun||[],entri:d.entri||{},mkE:!!d.entri,mkF:false,view:'home',draft:[]});cfgW(d);mkEntri();refK();render();return false}
+  if(r.role=='markaz'){const d=await api('markazGet',r.token);Object.assign(S,{user:{p:'markaz',tok:r.token,nama:d.nama,kelas:d.kelas||[]},santri:d.santri||[],akun:d.akun||[],entri:d.entri||{},mkE:!!d.entri,mkF:false,view:'home',draft:[]});loadCfgs();mkEntri();refK();render();return false}
   const d=await api('getData',r.token,null),ps=KEYS.filter(q=>r.roles.some(x=>x.p==q)),u={p:ps.includes('wali')?'wali':ps[0],tok:r.token,nama:r.nama,roles:r.roles,ps};
   const santri=(d.santri||[]).filter(x=>rlf(u,x).length).sort((a,b)=>String(a.kelas).localeCompare(String(b.kelas),'id',{numeric:true})||String(a.nama).localeCompare(String(b.nama),'id'));
   try{const o=await api('cfgSaya',u.tok);S.cfgS=(o&&o.cfg)||{}}catch(e){S.cfgS={}}
-  Object.assign(S,{user:u,santri,entri:d.entri||{},view:'home',sel:null,q:'',fk:'',ap:''});render()}catch(x){toast(x.message||x)}return false}
+  Object.assign(S,{user:u,santri,entri:d.entri||{},view:'home',sel:null,q:'',fk:'',ap:''});loadCfgs();render()}catch(x){toast(x.message||x)}return false}
 async function doAdmin(e){e.preventDefault();
  try{const r=await api('adminLogin',$('#ap').value);if(!r.ok)return toast(r.msg||'Gagal masuk.');
-  const d=await api('getData',r.token,null);Object.assign(S,{user:{p:'admin',tok:r.token},santri:d.santri,entri:d.entri,akun:d.akun||[],rekap:d.rekap||null,view:'home',draft:[]});cfgW(d);render()}catch(x){toast(x.message||x)}return false}
+  const d=await api('getData',r.token,null);Object.assign(S,{user:{p:'admin',tok:r.token},santri:d.santri,entri:d.entri,akun:d.akun||[],rekap:d.rekap||null,view:'home',draft:[]});loadCfgs();render()}catch(x){toast(x.message||x)}return false}
 
 /* ---------- Beranda ---------- */
 const bar=(n,t)=>{const p=t?Math.round(n/t*100):0;return `<div class="h-2 rounded" style="background:var(--line)"><div class="h-2 rounded" style="width:${p}%;background:var(--em)"></div></div><div class="text-xs text-mute mt-0.5">${n} dari ${t} (${p}%)</div>`};
@@ -332,10 +333,17 @@ function hMkProg(){if(S.mkF)return '<div class="card mt-3 text-sm text-mute">Pro
  return `<div class="card mt-3"><h3 class="font-semibold mb-2">Keterisian seluruh kelas markaz</h3><div class="grid sm:grid-cols-3 gap-4">${KEYS.map(p=>`<div><div class="text-sm">${PIHAK[p].n}</div>${bar(tot(p),S.santri.length)}</div>`).join('')}</div></div>
  <div class="card mt-3 overflow-auto"><h3 class="font-semibold mb-2">Keterisian per kelas</h3><table class="tb"><thead><tr><th>Kelas</th><th>Santri</th>${KEYS.map(p=>`<th>${PIHAK[p].n}</th>`).join('')}</tr></thead><tbody>${ks.map(k=>{const r=R[k]||{},n=S.santri.filter(x=>x.kelas==k).length;return `<tr><td>${esc(k)}</td><td>${n}</td>${KEYS.map(p=>`<td style="min-width:9rem">${bar(r[p]||0,n)}</td>`).join('')}</tr>`}).join('')||'<tr><td colspan="5" class="text-mute">Belum ada data santri.</td></tr>'}</tbody></table></div>`}
 /* Isian admin dan markaz dimuat per kelas lewat getData(token, kelas), lalu digabung ke S.entri */
+const jp=v=>{if(typeof v!='string')return v;try{return JSON.parse(v)}catch(e){return v}};
+function normEntri(e){e=jp(e);const o={};if(!e)return o;
+ if(Array.isArray(e)){e.forEach(r=>{r=jp(r)||{};const n=r.nis??r.p_nis??r.NIS,p=r.pihak??r.p_pihak??r.p,v=jp(r.obj??r.p_obj??r.data??r.val??r.value);if(n==null||!p)return;(o[String(n)]=o[String(n)]||{})[p]=(v&&typeof v=='object')?v:r})}
+ else if(typeof e=='object'){Object.keys(e).forEach(n=>{const x=jp(e[n]);if(x&&typeof x=='object'){o[String(n)]={};Object.keys(x).forEach(p=>{o[String(n)][p]=jp(x[p])})}})}
+ return o}
 function lhMuat(ks){S.eK=S.eK||{};const need=[...new Set(ks)].filter(k=>k&&!S.eK[k]);need.forEach(k=>S.eK[k]='p');
  if(!need.length)return S.eP||Promise.resolve();
- S.eP=(S.eP||Promise.resolve()).then(async()=>{for(const k of need){try{const d=await api('getData',S.user.tok,k);
-   if(d&&d.entri){const ns=new Set(S.santri.filter(x=>x.kelas==k).map(x=>String(x.nis)));Object.keys(d.entri).forEach(n=>{if(ns.has(String(n)))S.entri[n]=d.entri[n]});S.eK[k]=1;S.eOk=1}else S.eK[k]=-1}catch(e){S.eK[k]=-1}}
+ S.eP=(S.eP||Promise.resolve()).then(async()=>{for(const k of need){try{let d;try{d=await api('entriKelas',S.user.tok,k)}catch(e1){d=await api('getData',S.user.tok,k)}
+   (S.eD=S.eD||{})[k]={kunci:d?Object.keys(d).join(','):'(kosong)',tipe:d&&d.entri!=null?(Array.isArray(d.entri)?'larik':typeof d.entri):'tidak ada'};
+   const E=d&&d.entri!=null?normEntri(d.entri):null;
+   if(E){const ns=new Set(S.santri.filter(x=>x.kelas==k).map(x=>String(x.nis)));let c=0;Object.keys(E).forEach(n=>{if(ns.has(String(n))){S.entri[n]=E[n];c++}});S.eD[k].jumlah=c;S.eD[k].contoh=JSON.stringify(E[Object.keys(E)[0]]||null).slice(0,140);S.eK[k]=1;S.eOk=1}else S.eK[k]=-1}catch(e){S.eK[k]=-1;(S.eD=S.eD||{})[k]={galat:String(e&&e.message||e)}}}
   if(S.user&&S.user.p=='markaz')S.mkF=!S.mkE&&!S.eOk;if(S.user&&(S.view=='lihat'||S.view=='home'))render()});
  return S.eP}
 function mkEntri(){if(!S.user||S.user.p!='markaz'||S.mkE)return;lhMuat(S.santri.map(x=>x.kelas))}
@@ -659,9 +667,11 @@ function genAkun(){let n=0;const nw=[];S.santri.forEach(s=>KEYS.forEach(p=>{cons
 /* ---------- Admin: identitas dan cetak ---------- */
 const semN=v=>{v=String(v||'').trim().toLowerCase();return v=='2'||v=='genap'?'Genap':'Gasal'};
 /* Identitas per wali kelas (diisi wali di menu Identitas). Server boleh mengirim d.cfgs berupa objek {username atau nama: cfg} atau larik [{nama,username,cfg}]. */
+async function loadCfgs(){try{const d=await api('cfgSemua',S.user.tok);cfgW(d)}catch(e){S.cfgW=S.cfgW||{}}if(S.user&&(S.view=='lihat'||S.view=='print'))render()}
 function cfgW(d){const m={},src=d&&(d.cfgs||d.cfg_wali),put=(k,c)=>{if(k&&c&&typeof c=='object'&&Object.keys(c).length)m[nk(k)]=c};
  if(Array.isArray(src)){src.forEach(x=>{put(x.username,x.cfg);put(x.nama,x.cfg)})}else if(src&&typeof src=='object'){Object.keys(src).forEach(k=>put(k,src[k]))}S.cfgW=m}
-const cfgFor=s=>{if(S.user&&(S.user.p=='admin'||S.user.p=='markaz')){const m=S.cfgW||{},a=S.akun.find(z=>z.p=='wali'&&String(z.kelas)==String(s.kelas)&&nk(z.nama)==nk(s.wali)),w=(a&&m[nk(a.username)])||m[nk(s.wali)];return w?{...S.cfg,...w}:S.cfg}return CF()};
+const cfgFor=s=>{const adm=S.user&&(S.user.p=='admin'||S.user.p=='markaz');if(!adm&&S.user&&S.user.roles&&rl(s).includes('wali'))return CF();
+ const base=adm?S.cfg:CF(),m=S.cfgW||{},a=adm?S.akun.find(z=>z.p=='wali'&&String(z.kelas)==String(s.kelas)&&nk(z.nama)==nk(s.wali)):null,w=(a&&m[nk(a.username)])||m[nk(s.wali)];return w?{...base,...w}:base};
 const CF=()=>S.user&&S.user.p!='admin'&&S.cfgS&&Object.keys(S.cfgS).length?{...S.cfg,...S.cfgS}:S.cfg;
 const cfgPribadi=()=>S.user.p!='admin';
 function aIdent(){const c=CF(),pr=cfgPribadi(),F0=0,F=(id,l,v,t='text')=>`<div><label class="l" for="${id}">${l}</label><input id="${id}" type="${t}" class="inp" value="${esc(v)}"></div>`;
@@ -689,8 +699,8 @@ function vLihat(){const mkz=S.user.p=='markaz',cp=S.user.p=='admin'||mkz,T=cp?'L
  if(!L.length)return pg(T,bk)+note+`<div class="card text-mute">${mkz?'Belum ada santri.':'Belum ada santri yang Anda nilai di kelas lain.'}</div>`;
  if(!L.some(x=>x.nis==S.lh))S.lh=L[0].nis;const i=L.findIndex(x=>x.nis==S.lh),s=L[i],ps=S.user.roles?rl(s):[];
  if(cp&&!S.eK?.[s.kelas])lhMuat([s.kelas]);
- const st=cp?(S.eK||{})[s.kelas]:0,nt2=st=='p'?'<div class="card mb-3 text-xs text-mute">Memuat isian kelas '+esc(s.kelas)+'...</div>':st===-1?'<div class="card mb-3 text-sm">Server tidak mengirim isian untuk kelas '+esc(s.kelas)+', jadi kolom catatan tampak kosong. Fungsi <b>st_get_data</b> (admin) atau <b>st_markaz_get</b> (markaz) perlu mengembalikan <b>entri</b> untuk kelas yang diminta.</div>':'';
- return pg(T,bk)+note+nt2+`<div class="card noprint mb-3">${ks.length>1?`<select class="inp mb-1.5" aria-label="Filter kelas" onchange="S.lk=this.value;render()"><option value="">Semua kelas</option>${ks.map(k=>`<option ${S.lk==k?'selected':''}>${esc(k)}</option>`).join('')}</select>`:''}<div class="flex items-center gap-1.5"><button type="button" class="ib" onclick="lhGo(-1)" ${i>0?'':'disabled style="opacity:.4"'} aria-label="Santri sebelumnya" title="Sebelumnya">&lsaquo;</button><select class="inp" aria-label="Pilih santri" onchange="S.lh=this.value;render();scrollTo(0,0)">${L.map(x=>`<option value="${esc(x.nis)}" ${x.nis==S.lh?'selected':''}>${esc(x.nama)} (${esc(x.kelas)})</option>`).join('')}</select><button type="button" class="ib" onclick="lhGo(1)" ${i<L.length-1?'':'disabled style="opacity:.4"'} aria-label="Santri berikutnya" title="Berikutnya">&rsaquo;</button></div>${cp?`<div class="flex flex-wrap items-center gap-1.5 mt-1.5"><button type="button" class="tab act" onclick="goPrint(['${esc(s.nis)}'],'lihat')">Cetak santri ini</button><button type="button" class="tab" onclick="lhCetak()">Cetak ${S.lk?'kelas '+esc(S.lk):'semua yang tampil'} (${L.length})</button><button type="button" class="tab" onclick="S.eK={};render()" title="Ambil ulang isian terbaru dari server">Muat ulang isian</button></div>`:'<p class="text-xs text-mute mt-1">Tampilan saja. Pencetakan hanya tersedia untuk wali kelas.</p>'}</div>`+sheet(s,ps.length?ps:S.user.ps)}
+ const st=cp?(S.eK||{})[s.kelas]:0,dg=cp&&st&&st!='p'?S.eD&&S.eD[s.kelas]:null,kos=cp&&st==1&&!S.santri.some(x=>x.kelas==s.kelas&&S.entri[x.nis]&&Object.keys(S.entri[x.nis]).length),nt3=(st===-1||kos)&&dg?'<details class="card mb-3 text-xs text-mute"><summary>Diagnostik server (kirim ke pengembang bila isian tetap kosong)</summary><pre style="white-space:pre-wrap">'+esc(JSON.stringify(dg,null,1))+'</pre></details>':'',nt2=st=='p'?'<div class="card mb-3 text-xs text-mute">Memuat isian kelas '+esc(s.kelas)+'...</div>':st===-1?'<div class="card mb-3 text-sm">Server tidak mengirim isian untuk kelas '+esc(s.kelas)+', jadi kolom catatan tampak kosong. Fungsi <b>st_get_data</b> (admin) atau <b>st_markaz_get</b> (markaz) perlu mengembalikan <b>entri</b> untuk kelas yang diminta.</div>':'';
+ return pg(T,bk)+note+nt2+nt3+`<div class="card noprint mb-3">${ks.length>1?`<select class="inp mb-1.5" aria-label="Filter kelas" onchange="S.lk=this.value;render()"><option value="">Semua kelas</option>${ks.map(k=>`<option ${S.lk==k?'selected':''}>${esc(k)}</option>`).join('')}</select>`:''}<div class="flex items-center gap-1.5"><button type="button" class="ib" onclick="lhGo(-1)" ${i>0?'':'disabled style="opacity:.4"'} aria-label="Santri sebelumnya" title="Sebelumnya">&lsaquo;</button><select class="inp" aria-label="Pilih santri" onchange="S.lh=this.value;render();scrollTo(0,0)">${L.map(x=>`<option value="${esc(x.nis)}" ${x.nis==S.lh?'selected':''}>${esc(x.nama)} (${esc(x.kelas)})</option>`).join('')}</select><button type="button" class="ib" onclick="lhGo(1)" ${i<L.length-1?'':'disabled style="opacity:.4"'} aria-label="Santri berikutnya" title="Berikutnya">&rsaquo;</button></div>${cp?`<div class="flex flex-wrap items-center gap-1.5 mt-1.5"><button type="button" class="tab act" onclick="goPrint(['${esc(s.nis)}'],'lihat')">Cetak santri ini</button><button type="button" class="tab" onclick="lhCetak()">Cetak ${S.lk?'kelas '+esc(S.lk):'semua yang tampil'} (${L.length})</button><button type="button" class="tab" onclick="S.eK={};render()" title="Ambil ulang isian terbaru dari server">Muat ulang isian</button></div>`:'<p class="text-xs text-mute mt-1">Tampilan saja. Pencetakan hanya tersedia untuk wali kelas.</p>'}</div>`+sheet(s,ps.length?ps:S.user.ps)}
 function vPrint(){return `<div class="noprint flex items-center gap-1.5 mb-3">${ib('back','S.view=S.back;render()','Kembali')}${ib('printer','print()','Cetak','p')}<span class="text-sm text-mute ml-1">${S.pr.length} lembar</span></div>`+S.pr.filter(bolehCetak).map(n=>sheet(S.santri.find(x=>x.nis==n))).join('')}
 function asp(p,x){const r=x.r||{},P=PIHAK[p],L=[];
  P.ind.forEach(([k,t])=>{if(r[k]!==undefined&&r[k]!==''&&LV[+r[k]])L.push(`${t} (<b><i>${LV[+r[k]]}</i></b>)`)});
@@ -705,7 +715,7 @@ function sheet(s,only){const c=cfgFor(s),E=S.entri[s.nis]||{},K=only&&only.lengt
  <p style="margin-top:10px"><b>Identitas Santri:</b></p><table class="id"><tr><td width="28%">Nama Santri</td><td>: ${esc(s.nama)}</td></tr><tr><td>Kelas</td><td>: ${esc(s.kelas)}</td></tr>${K.map(q=>`<tr><td>${PIHAK[q].n}</td><td>: ${esc(s[q])}</td></tr>`).join('')}</table>
  <p style="margin-top:10px"><b>Panduan untuk Santri:</b> Bacalah “Cermin Diri” dari para Murabbi di halaman ini terlebih dahulu. Gunakan catatan tersebut sebagai bahan refleksimu sebelum menjawab pertanyaan di Lembar Portofolio. Jawablah dengan bahasamu sendiri (3-5 kalimat per pertanyaan). Ingat, semua ini adalah bentuk cinta dan bimbingan, bukan penghakiman.</p>
  <p style="margin:10px 0 4px"><b>BAGIAN 1: CERMIN DIRI (Catatan dari Para Murabbi)</b></p>
- <table class="ob"><thead><tr><th width="13%">Pihak</th><th width="17%">Aspek yang Diamati</th><th>Catatan Observasi (Berbasis Fakta/Data)</th><th>Pesan Penguat (Apresiasi &amp; Harapan)</th></tr></thead><tbody>${rows}</tbody></table>
+ <table class="ob" lang="id"><thead><tr><th width="13%">Pihak</th><th width="17%">Aspek yang Diamati</th><th>Catatan Observasi (Berbasis Fakta/Data)</th><th width="31%">Pesan Penguat (Apresiasi &amp; Harapan)</th></tr></thead><tbody>${rows}</tbody></table>
  <p style="margin-top:10px"><b>Catatan Khusus / Kejadian Penting (jika ada):</b><br>${cat||'-'}</p>
  <p style="text-align:right;margin-top:18px">${esc(c.tempat)}, ${tgl(c.tanggal)}</p>
  <table style="border:0;margin-top:4px"><tr>${K.map(q=>sg(PIHAK[q].n,s[q])).join('')}</tr></table></div>`}
