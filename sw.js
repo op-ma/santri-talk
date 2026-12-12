@@ -1,6 +1,6 @@
 /* Service worker Santri Talk: cache cangkang aplikasi agar cepat dibuka dan tetap tampil saat sinyal buruk.
    Data (Supabase) tidak pernah disimpan di cache, jadi isian selalu yang terbaru. */
-const V = 'santri-talk-v4';
+const V = 'santri-talk-v5';
 const CDN = ['cdn.tailwindcss.com', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
