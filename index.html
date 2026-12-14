@@ -51,7 +51,7 @@ table.tb{width:100%;font-size:.95rem}.tb th{text-align:left;padding:.25rem .4rem
 .sheet table{border-collapse:collapse;width:100%}.sheet td,.sheet th{border:1px solid #000;padding:5px 7px;vertical-align:top}.sheet th{vertical-align:middle!important}
 .sheet th{background:#e7efe9;text-align:center;vertical-align:middle}.sheet .ob td:nth-child(-n+2){text-align:left;text-justify:auto;hyphens:none;word-spacing:normal}.sheet .pl{margin-bottom:4px}.sheet .ds{margin-top:2px}.sheet .pt{text-align:left;display:flex;gap:.45em;align-items:flex-start;margin:0 0 3px}.sheet .pt>span:first-child{flex:none;width:.6em;text-align:center}.sheet .pt>span:last-child{flex:1}.sheet .pt:last-child{margin-bottom:0}.sheet .ob td{text-align:justify;text-justify:inter-word;hyphens:auto}.sheet .id td{border:0;padding:1px 4px}
 .kop{text-align:center;border-bottom:3px double #064436;padding-bottom:6px;margin-bottom:10px}
-#am,#bm,#ae,#bl,#cp{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:.75rem}#am .card,#bm .card,#ae .card,#bl .card,#cp .card{width:100%;max-width:38rem;max-height:92vh;display:flex;flex-direction:column;gap:.5rem}#aml{overflow:auto;min-height:8rem;flex:1}#aml label.item{display:flex;align-items:center;gap:.5rem;cursor:pointer}
+#am,#bm,#ae,#bl{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:.75rem}#am .card,#bm .card,#ae .card,#bl .card{width:100%;max-width:38rem;max-height:92vh;display:flex;flex-direction:column;gap:.5rem}#aml{overflow:auto;min-height:8rem;flex:1}#aml label.item{display:flex;align-items:center;gap:.5rem;cursor:pointer}
 @media print{body.vo *{display:none!important}body.vo::before{content:'Pencetakan hanya tersedia untuk wali kelas.';display:block;font-size:14pt;padding:2rem}}
 #f label{-webkit-user-select:none;user-select:none}
 /* ---------- Tampilan laptop / layar lebar ---------- */
@@ -116,7 +116,7 @@ html:not(.adm) #sb:not(.open) .nv,html:not(.adm) #sb:not(.open) .nv[onclick*="sb
 html,body,button,a,input,select,label,.nv,.tab,.ib,.item{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media (display-mode:standalone){#inst{display:none!important}}
 .sheet .ob td:nth-child(n+3){text-align:justify;text-justify:inter-word;text-align-last:left;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;word-break:normal;font-size:11.5pt;line-height:1.3}
-@media print{@page{size:A4;margin:12mm 15mm}html,body{background:#fff!important;margin:0!important;padding:0!important}.noprint{display:none!important}#wrap,#wrap.has,#wrap.has.sbo,html:not(.adm) #wrap.has.sbo,html.adm #wrap.has.sbo{margin:0!important;padding:0!important}#app,html.adm #app{margin:0!important;padding:0!important;max-width:none!important}#app>.fade{margin:0!important;padding:0!important}.sheet p{text-align:justify}.sheet p[style*="right"]{text-align:right}.sheet{box-shadow:none;margin:0;padding:0;width:auto;page-break-after:always}.sheet:last-child{page-break-after:auto}}
+@media print{@page{size:A4;margin:14mm}body{background:#fff}.noprint{display:none!important}#wrap.has,#wrap.has.sbo{margin:0}.sheet{box-shadow:none;margin:0;padding:0;width:auto;page-break-after:always}.sheet:last-child{page-break-after:auto}}
 @media (prefers-reduced-motion:no-preference){.fade{animation:f .1s ease}@keyframes f{from{opacity:0}to{opacity:1}}}
 @media (prefers-reduced-motion:reduce){#sb{transition:none}}
 </style>
@@ -197,7 +197,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden
 function theme(){const d=document.documentElement.classList.toggle('dark');try{localStorage.setItem('st_theme',d?'d':'l')}catch(e){}}
 function logout(){
  if(S.af)flushF();
- Object.assign(S,{mk:null,mkL:0,hm:'',eK:{},eP:null,eOk:0,mkF:false,mkE:false,cfgS:{},user:null,view:'login',adm:false,sel:null,q:'',qd:'',fp:'',draft:[],edit:null,eS:null,pr:[],santri:[],entri:{},akun:[]});
+ Object.assign(S,{eK:{},eP:null,eOk:0,mkF:false,mkE:false,cfgS:{},user:null,view:'login',adm:false,sel:null,q:'',qd:'',fp:'',draft:[],edit:null,eS:null,pr:[],santri:[],entri:{},akun:[]});
  render();scrollTo(0,0);
  api('getInit').then(i=>{S.cfg=i.cfg;S.kelas=i.kelas;if(!S.user)render()}).catch(()=>{})}
 const chip=()=>`<span class="flex items-center gap-1.5 max-w-[16rem] sm:max-w-xs" title="Pengguna yang sedang masuk"><span style="color:var(--em)">${ic('user')}</span><span class="leading-tight min-w-0 text-right"><span class="block font-semibold truncate">${esc(S.user.nama||'Admin')}</span><span class="block text-xs text-mute truncate">${S.user.p=='admin'?'Administrator':S.user.p=='markaz'?'Akun markaz':esc((S.user.ps||[S.user.p]).map(q=>PIHAK[q].n).join(', '))}</span></span></span>`;
@@ -283,12 +283,10 @@ function vLogin(){
    <h1 class="text-4xl font-bold mt-3">Cermin Diri</h1><p class="text-xl mt-1">Santri Talk: Majelis Muhasabah Santri</p><div class="rule w-48" style="background:linear-gradient(90deg,transparent,#e0b657,transparent)"></div>
    <p>Semester ${semN(S.cfg.sem)} Tahun Ajaran ${esc(S.cfg.ta)}</p><p class="opacity-80 mt-6">${esc(S.cfg.nama)}<br>${esc(S.cfg.alamat)}</p></div>
   <div class="flex items-center justify-center p-6"><div class="card w-full max-w-sm"><div class="md:hidden text-center mb-2"><img src="${LOGO}" alt="" width="56" height="56" class="mx-auto mb-1" style="border-radius:.5rem"><b class="text-lg" style="color:var(--em)">Santri Talk</b><div class="text-sm text-mute">${esc(S.cfg.nama)}</div></div>${fm}</div></div></div>`}
-const rlf=(u,s)=>KEYS.filter(q=>u.roles.some(r=>r.p==q&&nk(r.k)==nk(s.kelas))&&(q=='wali'||nk(s[NAMA[q]])==nk(u.nama)));
+const rlf=(u,s)=>KEYS.filter(q=>u.roles.some(r=>r.p==q&&r.k==s.kelas)&&(q=='wali'||nk(s[NAMA[q]])==nk(u.nama)));
 const rl=s=>rlf(S.user,s),AP=s=>{const r=rl(s);return r.includes(S.ap)?S.ap:r[0]};
-const multiP=()=>!!(S.user&&S.user.ps&&S.user.ps.length>1),fillP=()=>{const ps=S.user.ps||[S.user.p];if(!ps.includes(S.ap))S.ap=ps[0];return S.ap},fillL=()=>S.santri.filter(x=>rl(x).includes(fillP()));
-function fillCat(q){S.ap=q;S.q='';S.fk='';if(S.sel&&!fillL().some(x=>x.nis==S.sel))S.sel=null;render()}
 const curP=()=>{const s=S.santri.find(x=>x.nis==S.sel);return s?AP(s):S.user.p};
-const wKelas=()=>[...new Set(S.user.roles.filter(r=>r.p=='wali').map(r=>r.k))],inW=k=>wKelas().some(w=>nk(w)==nk(k)),wL=()=>S.santri.filter(x=>inW(x.kelas));
+const wKelas=()=>[...new Set(S.user.roles.filter(r=>r.p=='wali').map(r=>r.k))],wL=()=>S.santri.filter(x=>wKelas().includes(x.kelas));
 async function doLogin(e){e.preventDefault();
  try{const r=await api('login',$('#ln').value.trim(),$('#lpin').value);if(!r.ok)return toast(r.msg||'Gagal masuk.');
   if(r.role=='markaz'){const d=await api('markazGet',r.token);Object.assign(S,{user:{p:'markaz',tok:r.token,nama:d.nama,kelas:d.kelas||[]},santri:d.santri||[],akun:d.akun||[],entri:d.entri||{},mkE:!!d.entri,mkF:false,view:'home',draft:[]});loadCfgs();mkEntri();refK();render();return false}
@@ -334,7 +332,7 @@ function hMarkaz(){const u=S.user,G=groupA(S.akun);
 function hMkProg(){if(S.mkF)return '<div class="card mt-3 text-sm text-mute">Progres pengisian belum bisa ditampilkan karena server belum mengirim data isian untuk akun markaz.</div>';
  const R=rekapOf(),ks=[...new Set(S.santri.map(x=>x.kelas))].sort((a,b)=>String(a).localeCompare(String(b),'id',{numeric:true})),tot=p=>ks.reduce((n,k)=>n+((R[k]||{})[p]||0),0);
  return `<div class="card mt-3"><h3 class="font-semibold mb-2">Keterisian seluruh kelas markaz</h3><div class="grid sm:grid-cols-3 gap-4">${KEYS.map(p=>`<div><div class="text-sm">${PIHAK[p].n}</div>${bar(tot(p),S.santri.length)}</div>`).join('')}</div></div>
- <div class="card mt-3 overflow-auto"><h3 class="font-semibold mb-2">Keterisian per kelas</h3>${kTbl(hmGrp(),R)}</div>`}
+ <div class="card mt-3 overflow-auto"><h3 class="font-semibold mb-2">Keterisian per kelas</h3><table class="tb"><thead><tr><th>Kelas</th><th>Santri</th>${KEYS.map(p=>`<th>${PIHAK[p].n}</th>`).join('')}</tr></thead><tbody>${ks.map(k=>{const r=R[k]||{},n=S.santri.filter(x=>x.kelas==k).length;return `<tr><td>${esc(k)}</td><td>${n}</td>${KEYS.map(p=>`<td style="min-width:9rem">${bar(r[p]||0,n)}</td>`).join('')}</tr>`}).join('')||'<tr><td colspan="5" class="text-mute">Belum ada data santri.</td></tr>'}</tbody></table></div>`}
 /* Isian admin dan markaz dimuat per kelas lewat getData(token, kelas), lalu digabung ke S.entri */
 const jp=v=>{if(typeof v!='string')return v;try{return JSON.parse(v)}catch(e){return v}};
 function normEntri(e){e=jp(e);const o={};if(!e)return o;
@@ -350,7 +348,7 @@ function lhMuat(ks){S.eK=S.eK||{};const need=[...new Set(ks)].filter(k=>k&&!S.eK
   if(S.user&&S.user.p=='markaz')S.mkF=!S.mkE&&!S.eOk;if(S.user&&(S.view=='lihat'||S.view=='home'))render()});
  return S.eP}
 function mkEntri(){if(!S.user||S.user.p!='markaz'||S.mkE)return;lhMuat(S.santri.map(x=>x.kelas))}
-async function mkLoad(){try{S.mk=await api('markazList',S.user.tok)||[]}catch(x){S.mk=[];if(S.view=='a_markaz')toast(x.message||x)}if(S.view=='a_markaz'||S.view=='home')render()}
+async function mkLoad(){try{S.mk=await api('markazList',S.user.tok)||[]}catch(x){S.mk=[];toast(x.message||x)}if(S.view=='a_markaz')render()}
 function mkTxt(m){return `*Santri Talk, ${S.cfg.nama||''}*\nAkun Markaz ${m.nama}\nKelas: ${(m.kelas||[]).join(', ')}\n\nUsername: ${m.username}\nPIN: ${m.pin}\n\nMasuk lewat: ${LINK()}\nKetik username dan PIN di atas.`}
 function aMarkaz(){if(!S.mk)return pg('Akun markaz')+'<div class="card text-mute">Memuat...</div>';
  const ed=S.mkEdit,e=ed&&ed!='new'?S.mk.find(x=>x.id==ed)||{}:{},ks=[...(S.kelas||[])].sort((a,b)=>String(a).localeCompare(String(b),'id',{numeric:true})),k0=new Set(e.kelas||[]);
@@ -371,38 +369,13 @@ function mkDel(id){const m=S.mk.find(x=>x.id==id);if(!m||!confirm('Hapus akun ma
 async function mkReset(id){const m=S.mk.find(x=>x.id==id);if(!m||!confirm('Reset PIN '+m.nama+'?'))return;const np=rp();m.pin=np;await mkSend(S.mk,'PIN baru: '+np+(await clip(mkTxt(m))?'. Info login disalin.':''))}
 async function mkCopy(id){const m=S.mk.find(x=>x.id==id);if(!m)return;if(!m.pin)return toast('PIN belum terbaca. Klik Reset PIN.');toast(await clip(mkTxt(m))?'Info login disalin.':'Gagal menyalin.')}
 function vHome(){return S.user.p=='admin'?hAdmin():S.user.p=='markaz'?hMarkaz():hUser()}
-/* Beranda dikelompokkan per markaz menurut isian Markaz di Identitas wali kelas tiap kelas */
-const kSort=a=>a.sort((x,y)=>String(x).localeCompare(String(y),'id',{numeric:true}));
-const kMarkaz=k=>{const s=S.santri.find(x=>x.kelas==k);return s?String(cfgFor(s).markaz||'').trim():''};
-const mkLbl=v=>v.replace(/^markaz\s+/i,'');
-function hmGrp(L=S.santri){const m=new Map();kSort([...new Set(L.map(x=>x.kelas))]).forEach(k=>{const v=kMarkaz(k),id=nk(v)||'__none';if(!m.has(id))m.set(id,{id,nama:v?mkLbl(v):'Belum diisi',ks:[]});m.get(id).ks.push(k)});
- return[...m.values()].sort((a,b)=>a.id=='__none'?1:b.id=='__none'?-1:a.nama.localeCompare(b.nama,'id'))}
-const nSk=L=>S.santri.filter(x=>L.includes(x.kelas)).length,totK=(R,L,p)=>L.reduce((s,k)=>s+((R[k]||{})[p]||0),0);
-/* Tabel keterisian per kelas: kolom Markaz setelah jumlah santri; klik judul kolom untuk mengurutkan */
-function kSortBy(k){const o=S.kso||{k:'markaz',d:1};S.kso=o.k==k?{k,d:-o.d}:{k,d:(k=='kelas'||k=='markaz')?1:-1};render()}
-function kTbl(G,R){const o=S.kso||{k:'markaz',d:1},cs=KEYS.length+3,cmp=(a,b)=>String(a).localeCompare(String(b),'id',{numeric:true});
- let rows=G.flatMap((g,gi)=>g.ks.map(k=>{const r=R[k]||{},m=S.santri.filter(x=>x.kelas==k).length,pc={};KEYS.forEach(p=>pc[p]=m?(r[p]||0)/m:0);return{k,m,r,g,gi,pc}}));
- if(o.k=='markaz')rows.sort((a,b)=>(a.gi-b.gi)*o.d||cmp(a.k,b.k));
- else if(o.k=='kelas')rows.sort((a,b)=>cmp(a.k,b.k)*o.d);
- else if(o.k=='santri')rows.sort((a,b)=>(a.m-b.m)*o.d||cmp(a.k,b.k));
- else rows.sort((a,b)=>(a.pc[o.k]-b.pc[o.k])*o.d||cmp(a.k,b.k));
- const grp=o.k=='markaz',span={};if(grp)rows.forEach(x=>span[x.g.id]=(span[x.g.id]||0)+1);
- const th=(k,t)=>`<th aria-sort="${o.k==k?(o.d>0?'ascending':'descending'):'none'}"><button type="button" class="lnk font-bold" style="white-space:nowrap" onclick="kSortBy('${k}')" title="Urutkan menurut ${t}">${t} <span style="color:var(--gold)">${o.k==k?(o.d>0?'&#9650;':'&#9660;'):'<span style="opacity:.35">&#8693;</span>'}</span></button></th>`;
- const mc=g=>`style="${grp?'vertical-align:middle;':''}${g.id=='__none'?'color:var(--mute);font-style:italic':'font-weight:600'}"`;
- const seen=new Set();
- return `<table class="tb"><thead><tr>${th('kelas','Kelas')}${th('santri','Santri')}${th('markaz','Markaz')}${KEYS.map(p=>th(p,PIHAK[p].n)).join('')}</tr></thead><tbody>${rows.map(x=>{const first=!seen.has(x.g.id);seen.add(x.g.id);
-  return `<tr${grp&&first?' style="border-top:2px solid var(--gold)"':''}><td>${esc(x.k)}</td><td>${x.m}</td>${!grp?`<td ${mc(x.g)}>${esc(x.g.nama)}</td>`:first?`<td rowspan="${span[x.g.id]}" ${mc(x.g)}>${esc(x.g.nama)}</td>`:''}${KEYS.map(p=>`<td style="min-width:9rem">${bar(x.r[p]||0,x.m)}</td>`).join('')}</tr>`}).join('')||`<tr><td colspan="${cs}" class="text-mute">Belum ada data santri.</td></tr>`}</tbody></table>`}
-function hAdmin(){const R=rekapOf(),G=hmGrp();if(S.hm&&!G.some(g=>g.id==S.hm))S.hm='';
- const g0=G.find(g=>g.id==S.hm),GV=g0?[g0]:G,ks=GV.flatMap(g=>g.ks),SS=S.santri.filter(x=>ks.includes(x.kelas)),
- AK=g0?S.akun.filter(a=>ks.some(k=>nk(k)==nk(a.kelas))):S.akun,orang=new Set(AK.map(a=>nk(a.username||a.nama))).size,
- ada=G.length>1||(G[0]&&G[0].id!='__none'),
- sel=ada?`<select class="inp" style="width:auto" aria-label="Pilih markaz" onchange="S.hm=this.value;render()"><option value="">Semua markaz</option>${G.map(g=>`<option value="${esc(g.id)}" ${S.hm==g.id?'selected':''}>${esc(g.nama)}</option>`).join('')}</select>`:'';
- const cards=ada&&!g0?`<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-2 mb-3">${G.map(g=>{const n=nSk(g.ks);return `<button type="button" class="card text-left w-full" style="cursor:pointer" onclick="S.hm='${esc(g.id)}';render()" title="Klik untuk menampilkan markaz ini saja"><div class="flex items-baseline justify-between gap-2"><b style="color:var(--em)">${esc(g.nama)}</b><span class="text-sm text-mute">${g.ks.length} kelas, ${n} santri</span></div><div class="text-xs text-mute mb-1">${g.ks.map(esc).join(', ')}</div><div class="grid grid-cols-3 gap-2">${KEYS.map(p=>`<div><div class="text-xs">${PIHAK[p].n}</div>${bar(totK(R,g.ks,p),n)}</div>`).join('')}</div></button>`}).join('')}</div>`:'';
- return pg('Beranda',sel)+`<p class="mb-3">Ringkasan ${g0?'<b>'+esc(g0.nama)+'</b>, ':''}${esc(S.cfg.nama)}, semester ${semN(S.cfg.sem)} tahun ajaran ${esc(S.cfg.ta)}.${g0?` <button type="button" class="lnk text-sm" style="color:var(--em)" onclick="S.hm='';render()">Tampilkan semua markaz</button>`:''}</p>
- ${G.some(g=>g.id=='__none')&&ada&&!g0?'<p class="mb-2 text-xs text-mute">"Belum diisi": kelas yang wali kelasnya belum mengisi Markaz di menu Identitas dan titimangsa.</p>':''}${cards}
- <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3">${stat('Santri',SS.length)}${stat('Kelas',ks.length)}${stat('Pengisi',orang,'<div class="text-xs text-mute">orang dengan username berbeda</div>')}${stat('Akun peran',AK.length,'<div class="text-xs text-mute">'+KEYS.map(p=>PIHAK[p].n+' '+AK.filter(a=>a.p==p).length).join(', ')+'</div>')}</div>
- <div class="card mb-3"><h3 class="font-semibold mb-2">Keterisian ${g0?esc(g0.nama):'seluruh kelas'}</h3><div class="grid sm:grid-cols-3 gap-4">${KEYS.map(p=>`<div><div class="text-sm">${PIHAK[p].n}</div>${bar(totK(R,ks,p),SS.length)}</div>`).join('')}</div></div>
- <div class="card overflow-auto"><h3 class="font-semibold mb-2">Keterisian per kelas${ada&&!g0?', dipisah per markaz':''}</h3>${kTbl(GV,R)}</div>`}
+function hAdmin(){const R=rekapOf(),ks=[...new Set(S.santri.map(x=>x.kelas))].sort((a,b)=>String(a).localeCompare(String(b),'id',{numeric:true})),
+ orang=new Set(S.akun.map(a=>nk(a.username||a.nama))).size,tot=p=>ks.reduce((s,k)=>s+((R[k]||{})[p]||0),0);
+ return pg('Beranda')+`<p class="mb-3">Ringkasan ${esc(S.cfg.nama)}, semester ${semN(S.cfg.sem)} tahun ajaran ${esc(S.cfg.ta)}.</p>
+ <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3">${stat('Santri',S.santri.length)}${stat('Kelas',ks.length)}${stat('Pengisi',orang,'<div class="text-xs text-mute">orang dengan username berbeda</div>')}${stat('Akun peran',S.akun.length,'<div class="text-xs text-mute">'+KEYS.map(p=>PIHAK[p].n+' '+S.akun.filter(a=>a.p==p).length).join(', ')+'</div>')}</div>
+ <div class="card mb-3"><h3 class="font-semibold mb-2">Keterisian seluruh kelas</h3><div class="grid sm:grid-cols-3 gap-4">${KEYS.map(p=>`<div><div class="text-sm">${PIHAK[p].n}</div>${bar(tot(p),S.santri.length)}</div>`).join('')}</div></div>
+ <div class="card overflow-auto"><h3 class="font-semibold mb-2">Keterisian per kelas</h3><table class="tb"><thead><tr><th>Kelas</th><th>Santri</th>${KEYS.map(p=>`<th>${PIHAK[p].n}</th>`).join('')}</tr></thead><tbody>
+ ${ks.map(k=>{const r=R[k]||{santri:0},n=S.santri.filter(x=>x.kelas==k).length;return `<tr><td>${esc(k)}</td><td>${n}</td>${KEYS.map(p=>`<td style="min-width:9rem">${bar(r[p]||0,n)}</td>`).join('')}</tr>`}).join('')||'<tr><td colspan="5" class="text-mute">Belum ada data santri.</td></tr>'}</tbody></table></div>`}
 function hUser(){const u=S.user,ps=u.ps,prog=q=>{const T=S.santri.filter(x=>rl(x).includes(q));return{T,t:T.length,n:T.filter(x=>fl(x.nis,q)).length}},
  L=wL();
  return pg('Beranda')+`<div class="card mb-3"><div class="text-lg font-semibold">Assalamu'alaikum, ${esc(u.nama)}</div><div class="flex flex-wrap gap-1.5 mt-1">${u.roles.map(r=>`<span class="px-2 rounded-lg text-sm" style="border:1px solid var(--gold)">${PIHAK[r.p].n} ${esc(r.k)}</span>`).join('')}</div></div>
@@ -414,23 +387,21 @@ const fl=(n,p)=>{const x=(S.entri[n]||{})[p];return !!(x&&(x.desc||x.pesan))};
 function vStatus(){const L=wL(),t=p=>L.filter(x=>fl(x.nis,p)).length,ck=o=>o?`<span style="color:var(--em)" title="Sudah diisi">${ic('check')}</span>`:'<span class="text-mute" title="Belum diisi">-</span>';
  return pg('Keterisian catatan, kelas '+esc(wKelas().join(', ')))+`<div class="grid sm:grid-cols-3 gap-2 mb-3">${KEYS.map(p=>`<div class="card"><div class="text-sm text-mute">${PIHAK[p].n}</div><div class="text-2xl font-bold" style="color:var(--em)">${t(p)} <span class="text-base font-normal text-mute">dari ${L.length} santri</span></div></div>`).join('')}</div>
  <div class="card overflow-auto" style="max-height:calc(100vh - 14rem)"><table class="tb"><thead><tr><th>Santri</th>${KEYS.map(p=>`<th class="text-center">${PIHAK[p].n}</th>`).join('')}<th class="text-center">Catatan khusus</th><th></th></tr></thead><tbody>
- ${L.map(x=>{const E=S.entri[x.nis]||{},c=KEYS.filter(p=>E[p]?.catatan).map(p=>PIHAK[p].n).join(', ');return `<tr><td>${esc(x.nama)}</td>${KEYS.map(p=>`<td class="text-center">${ck(fl(x.nis,p))}</td>`).join('')}<td class="text-center text-sm">${c?esc(c):'-'}</td><td class="text-right">${ib('edit',`S.sel='${esc(x.nis)}';S.ap='wali';S.view='fill';render()`,'Buka santri')}</td></tr>`}).join('')||'<tr><td colspan="6" class="text-mute">Belum ada santri.</td></tr>'}</tbody></table></div>`}
-function lst(){const q=(S.q||'').toLowerCase(),F=fillL(),mk=new Set(F.map(x=>x.kelas)).size>1,L=F.filter(x=>(!q||x.nama.toLowerCase().includes(q))&&(!S.fk||x.kelas==S.fk));
- return L.map(x=>{const r=rl(x);return `<button class="item ${x.nis==S.sel?'act':''}" onclick="S.sel='${esc(x.nis)}';render()"><span>${esc(x.nama)}${mk?` <small class="text-mute">${esc(x.kelas)}</small>`:''}</span><span class="flex gap-1" title="Penanda keterisian">${(multiP()?[S.ap]:r.includes('wali')?KEYS:r).map(p=>`<i class="dot ${fl(x.nis,p)?'on':''}"></i>`).join('')}</span></button>`}).join('')||`<p class="text-mute text-sm">Belum ada santri yang tercatat atas nama ${esc(S.user.nama)}${multiP()?' sebagai '+PIHAK[S.ap].n:''}. Bila admin baru saja mengatur, klik Keluar lalu masuk lagi. Bila tetap kosong, minta admin membuka Cek kecocokan di menu Akun pengisi.</p>`}
+ ${L.map(x=>{const E=S.entri[x.nis]||{},c=KEYS.filter(p=>E[p]?.catatan).map(p=>PIHAK[p].n).join(', ');return `<tr><td>${esc(x.nama)}</td>${KEYS.map(p=>`<td class="text-center">${ck(fl(x.nis,p))}</td>`).join('')}<td class="text-center text-sm">${c?esc(c):'-'}</td><td class="text-right">${ib('edit',`S.sel='${esc(x.nis)}';S.view='fill';render()`,'Buka santri')}</td></tr>`}).join('')||'<tr><td colspan="6" class="text-mute">Belum ada santri.</td></tr>'}</tbody></table></div>`}
+function lst(){const q=(S.q||'').toLowerCase(),mk=new Set(S.santri.map(x=>x.kelas)).size>1,L=S.santri.filter(x=>(!q||x.nama.toLowerCase().includes(q))&&(!S.fk||x.kelas==S.fk));
+ return L.map(x=>{const r=rl(x);return `<button class="item ${x.nis==S.sel?'act':''}" onclick="S.sel='${esc(x.nis)}';render()"><span>${esc(x.nama)}${mk?` <small class="text-mute">${esc(x.kelas)}</small>`:''}</span><span class="flex gap-1" title="Penanda keterisian">${(r.includes('wali')?KEYS:r).map(p=>`<i class="dot ${fl(x.nis,p)?'on':''}"></i>`).join('')}</span></button>`}).join('')||`<p class="text-mute text-sm">Belum ada santri yang tercatat atas nama ${esc(S.user.nama)}. Minta admin memeriksa nama di data santri dan akun.</p>`}
 /* Pilih santri lewat dropdown (tampilan HP) */
-function pickM(){const F=fillL(),ks=[...new Set(F.map(x=>x.kelas))],mk=ks.length>1,L=F.filter(x=>!S.fk||x.kelas==S.fk),i=L.findIndex(x=>x.nis==S.sel);
- const done=x=>{if(multiP())return fl(x.nis,S.ap);const r=rl(x);return(r.includes('wali')?KEYS:r).every(q=>fl(x.nis,q))};
+function pickM(){const ks=[...new Set(S.santri.map(x=>x.kelas))],mk=ks.length>1,L=S.santri.filter(x=>!S.fk||x.kelas==S.fk),i=L.findIndex(x=>x.nis==S.sel);
+ const done=x=>{const r=rl(x);return(r.includes('wali')?KEYS:r).every(q=>fl(x.nis,q))};
  return `<div class="md:hidden card mb-2 noprint pkm">${mk?`<select class="inp mb-1.5" aria-label="Filter kelas" onchange="S.fk=this.value;render()"><option value="">Semua kelas</option>${ks.map(k=>`<option ${S.fk==k?'selected':''}>${esc(k)}</option>`).join('')}</select>`:''}
  <div class="flex items-center gap-1.5"><button type="button" class="ib" ${i>0?'':'disabled'} onclick="pickGo(-1)" aria-label="Santri sebelumnya" title="Sebelumnya" style="${i>0?'':'opacity:.4'}">&lsaquo;</button>
  <select class="inp" aria-label="Pilih santri" onchange="S.sel=this.value||null;render();scrollTo(0,0)"><option value="">Pilih santri (${L.length})</option>${L.map(x=>`<option value="${esc(x.nis)}" ${x.nis==S.sel?'selected':''}>${done(x)?'\u2713 ':''}${esc(x.nama)}${mk&&!S.fk?' ('+esc(x.kelas)+')':''}</option>`).join('')}</select>
  <button type="button" class="ib" ${i<L.length-1?'':'disabled'} onclick="pickGo(1)" aria-label="Santri berikutnya" title="Berikutnya" style="${i<L.length-1?'':'opacity:.4'}">&rsaquo;</button></div>
  <p class="text-xs text-mute mt-1">Tanda &#10003; berarti sudah terisi lengkap.</p></div>`}
-function pickGo(d){const L=fillL().filter(x=>!S.fk||x.kelas==S.fk),i=L.findIndex(x=>x.nis==S.sel),n=L[i+d];if(n){S.sel=n.nis;render();scrollTo(0,0)}}
-function vFill(){const ps=S.user.ps,cp=fillP(),F=fillL(),P=PIHAK[cp],w=ps.length==1&&new Set(F.map(x=>x.kelas)).size<=1,ks=[...new Set(F.map(x=>x.kelas))],mk=ks.length>1;
- if(S.sel&&!F.some(x=>x.nis==S.sel))S.sel=null;
- const cat=multiP()?`<div class="flex flex-wrap items-center gap-1.5 mb-2 noprint" role="tablist" aria-label="Kategori pengisian">${ps.map(q=>{const T=S.santri.filter(x=>rl(x).includes(q)),n=T.filter(x=>fl(x.nis,q)).length;return `<button type="button" role="tab" aria-selected="${q==cp}" class="tab ${q==cp?'act':''}" onclick="fillCat('${q}')">${PIHAK[q].n} <small style="opacity:.8">${n}/${T.length}</small></button>`}).join('')}</div>`:'';
- return pg(w?`Kelas ${esc(S.santri.length?S.santri[0].kelas:'')} <span class="text-base font-normal text-mute">sebagai ${P.n}: ${P.a}</span>`:`${P.n}<span class="text-base font-normal text-mute">: ${P.a}. ${F.length} santri${mk?' dari '+ks.length+' kelas':''}</span>`)+
- `${cat}${pickM()}<div class="grid md:grid-cols-[11.5rem_1fr] xl:grid-cols-[13.5rem_1fr] gap-3"><aside class="card self-start hidden md:block fillside"><input class="inp mb-1.5" placeholder="Cari nama santri" aria-label="Cari nama santri" value="${esc(S.q)}" oninput="S.q=this.value;$('#lst').innerHTML=lst()">
+function pickGo(d){const L=S.santri.filter(x=>!S.fk||x.kelas==S.fk),i=L.findIndex(x=>x.nis==S.sel),n=L[i+d];if(n){S.sel=n.nis;render();scrollTo(0,0)}}
+function vFill(){const ps=S.user.ps,P=PIHAK[ps[0]],w=ps.length==1&&new Set(S.santri.map(x=>x.kelas)).size<=1,ks=[...new Set(S.santri.map(x=>x.kelas))],mk=ks.length>1;
+ return pg(w?`Kelas ${esc(S.santri.length?S.santri[0].kelas:'')} <span class="text-base font-normal text-mute">sebagai ${P.n}: ${P.a}</span>`:`${ps.map(q=>PIHAK[q].n).join(', ')}<span class="text-base font-normal text-mute">. ${S.santri.length} santri${mk?' dari '+ks.length+' kelas':''}</span>`)+
+ `${pickM()}<div class="grid md:grid-cols-[11.5rem_1fr] xl:grid-cols-[13.5rem_1fr] gap-3"><aside class="card self-start hidden md:block fillside"><input class="inp mb-1.5" placeholder="Cari nama santri" aria-label="Cari nama santri" value="${esc(S.q)}" oninput="S.q=this.value;$('#lst').innerHTML=lst()">
  ${mk?`<select class="inp mb-1.5" aria-label="Filter kelas" onchange="S.fk=this.value;$('#lst').innerHTML=lst()"><option value="">Semua kelas</option>${ks.map(k=>`<option ${S.fk==k?'selected':''}>${esc(k)}</option>`).join('')}</select>`:''}
  <div id="lst" class="overflow-auto" style="max-height:calc(100vh - 7rem)">${lst()}</div></aside><section class="card">${S.sel?vForm():'<p class="text-mute">Pilih santri di daftar untuk mulai mengisi.</p>'}</section></div>`}
 function vForm(){const s=S.santri.find(x=>x.nis==S.sel),r0=rl(s),p=AP(s),P=PIHAK[p],e=(S.entri[s.nis]||{})[p]||{r:{}},E=S.entri[s.nis]||{},man=!!e.desc&&e.desc!==mkDesc(s.nama,p,e.r||{},e.data||'')&&e.desc!==mkDescOld(s.nama,p,e.r||{},e.data||'');
@@ -438,7 +409,7 @@ function vForm(){const s=S.santri.find(x=>x.nis==S.sel),r0=rl(s),p=AP(s),P=PIHAK
  return `<form id="f" oninput="pv();dirtyF()" onsubmit="return sv(event)"><div class="flex items-start justify-between gap-2"><div><h3 class="text-xl font-semibold leading-tight">${esc(s.nama)}</h3>
  <p class="text-mute text-sm">NIS ${esc(s.nis)}. Wali kelas: ${esc(s.wali)}. Muhafizh: ${esc(s.hafizh)}. Musyrif kamar: ${esc(s.musyrif)}.</p></div>
  <div class="flex items-center gap-1.5"><span id="as" class="text-xs text-mute" aria-live="polite"></span>${ibs('save','Simpan')}${r0.includes('wali')&&bolehCetak(s.nis)?ib('eye',`goPrint(['${esc(s.nis)}'],'fill')`,'Pratinjau dan cetak'):ib('eye',`goLihat('${esc(s.nis)}')`,'Pratinjau (tampilan saja)')}</div></div><div class="rule"></div>
- ${r0.length>1&&!multiP()?`<div class="flex flex-wrap items-center gap-1.5 mb-1" role="group" aria-label="Isi sebagai"><span class="text-sm text-mute">Isi sebagai</span>${r0.map(q=>`<button type="button" class="tab ${q==p?'act':''}" onclick="S.ap='${q}';render()">${PIHAK[q].n}</button>`).join('')}</div>`:''}
+ ${r0.length>1?`<div class="flex flex-wrap items-center gap-1.5 mb-1" role="group" aria-label="Isi sebagai"><span class="text-sm text-mute">Isi sebagai</span>${r0.map(q=>`<button type="button" class="tab ${q==p?'act':''}" onclick="S.ap='${q}';render()">${PIHAK[q].n}</button>`).join('')}</div>`:''}
  <div class="grid lg:grid-cols-2 gap-x-6"><div><h4 class="font-semibold">Catatan observasi: ${P.a}</h4>
  ${P.ind.map(([k,t])=>`<div class="mt-2"><div class="text-sm">${t}</div><div class="flex flex-wrap gap-1.5 mt-0.5">${LB.map((v,i)=>`<label class="seg"><input type="radio" name="r_${k}" value="${i}" ${e.r&&e.r[k]==i?'checked':''}><span>${v}</span></label>`).join('')}</div></div>`).join('')}
  ${(P.fx||[]).map(([k,t,ph])=>`<label class="l" for="x_${k}">${t}</label><input id="x_${k}" class="inp" placeholder="${esc(ph)}" value="${esc((e.r||{})[k]||'')}">`).join('')}
@@ -464,8 +435,8 @@ async function sv(e){e.preventDefault();clearTimeout(afT);S.af=null;const s=S.sa
 
 /* ---------- Admin: data santri ---------- */
 const SF=['nis','nama','kelas','wali','hafizh','musyrif'];
-S.selS=new Set();S.fkS='';S.fpS='';S.selA=new Set();
-const visS=()=>{const q=(S.qd||'').toLowerCase();const [fq,fn]=(S.fpS||'').split('|');return(S.draft.length?S.draft:S.santri).filter(x=>(!S.fkS||x.kelas==S.fkS)&&(!S.fpS||(fq=='*'?NMK.some(k=>nk(x[k])==fn):nk(x[fq])==fn))&&(!q||(x.nama+' '+x.nis+' '+x.kelas).toLowerCase().includes(q)))};
+S.selS=new Set();S.fkS='';S.selA=new Set();
+const visS=()=>{const q=(S.qd||'').toLowerCase();return(S.draft.length?S.draft:S.santri).filter(x=>(!S.fkS||x.kelas==S.fkS)&&(!q||(x.nama+' '+x.nis+' '+x.kelas).toLowerCase().includes(q)))};
 function rowsS(){const ro=!!S.draft.length,V=visS(),lim=S.lim||120;
  const h=V.slice(0,lim).map(x=>`<tr>${ro?'':`<td><input type="checkbox" aria-label="Pilih ${esc(x.nama)}" ${S.selS.has(x.nis)?'checked':''} onchange="selT('${esc(x.nis)}',this.checked)"></td>`}${SF.map(k=>`<td>${esc(x[k])}</td>`).join('')}<td class="text-right whitespace-nowrap">${ro?'':ib('edit',`S.eS='${esc(x.nis)}';render()`,S.user.p=='markaz'?'Ganti pengisi santri':'Ubah santri')+(S.user.p=='markaz'?'':' '+ib('trash',`delSt('${esc(x.nis)}')`,'Hapus santri','d'))}</td></tr>`).join('');
  if(!V.length)return '<tr><td colspan="8" class="text-mute">Belum ada data. Tambahkan manual atau unggah template.</td></tr>';
@@ -478,14 +449,6 @@ function delSel(){const n=S.selS.size;if(!n)return;if(!confirm('Hapus '+n+' sant
 function delKelas(){const k=S.fkS,ids=S.santri.filter(x=>x.kelas==k).map(x=>x.nis);if(!ids.length)return;if(!confirm('Hapus semua santri kelas '+k+' ('+ids.length+' santri)?'))return;delNis(new Set(ids),'Kelas '+k+' dihapus ('+ids.length+' santri).')}
 function delAll(){const n=S.santri.length;if(!n)return;if((prompt('Hapus SEMUA '+n+' santri? Ketik HAPUS untuk melanjutkan.')||'').trim().toUpperCase()!=='HAPUS')return toast('Dibatalkan.');delNis(new Set(S.santri.map(x=>x.nis)),'Semua data santri dihapus.')}
 const NMK=['wali','hafizh','musyrif'];
-function fpOpt(){const src=S.fkS?S.santri.filter(x=>x.kelas==S.fkS):S.santri,cur=S.fpS;let ok=!cur;
- const grp=NMK.map(k=>{const m=new Map();src.forEach(x=>{const v=String(x[k]||'').trim();if(!v)return;const id=nk(v);if(!m.has(id))m.set(id,{n:v,c:0});m.get(id).c++});
-  const L=[...m.entries()].sort((a,b)=>a[1].n.localeCompare(b[1].n,'id'));if(L.some(([id])=>cur==k+'|'+id))ok=1;
-  return L.length?`<optgroup label="${PIHAK[k].n}">${L.map(([id,o])=>`<option value="${k}|${esc(id)}" ${cur==k+'|'+id?'selected':''}>${esc(o.n)} (${o.c})</option>`).join('')}</optgroup>`:''}).join('');
- const all=new Map();src.forEach(x=>NMK.forEach(k=>{const v=String(x[k]||'').trim();if(v&&!all.has(nk(v)))all.set(nk(v),v)}));
- const any=[...all.entries()].sort((a,b)=>a[1].localeCompare(b[1],'id'));if(any.some(([id])=>cur=='*|'+id))ok=1;
- if(!ok)S.fpS='';
- return `<option value="">Semua pengisi</option>${grp}${any.length?`<optgroup label="Semua peran">${any.map(([id,n])=>`<option value="*|${esc(id)}" ${S.fpS=='*|'+id?'selected':''}>${esc(n)} (semua peran)</option>`).join('')}</optgroup>`:''}`}
 function nmOpt(k,cur){const m=new Map();S.akun.filter(a=>a.p==k).forEach(a=>{const x=nk(a.nama);if(!m.has(x))m.set(x,{n:a.nama,k:new Set()});m.get(x).k.add(a.kelas)});
  if(cur&&!m.has(nk(cur)))m.set(nk(cur),{n:cur,k:new Set()});
  return '<option value="">(kosong)</option>'+[...m.values()].sort((a,b)=>a.n.localeCompare(b.n,'id')).map(x=>`<option value="${esc(x.n)}" ${nk(x.n)==nk(cur)?'selected':''}>${esc(x.n)}${x.k.size?' ('+[...x.k].sort().join(', ')+')':''}</option>`).join('')+'<option value="__new">+ Nama baru...</option>'}
@@ -521,15 +484,15 @@ function aData(){const mkz=S.user.p=='markaz',L=S.draft.length?S.draft:S.santri,
  F=(k,l,r)=>NMK.includes(k)?`<div><label class="l" for="s_${k}">${l}</label><select id="s_${k}" class="inp" onchange="nmNew(this)">${nmOpt(k,e[k])}</select></div>`:`<div><label class="l" for="s_${k}">${l}</label><input id="s_${k}" class="inp" ${r?'required':''} ${k=='kelas'?'list="kl"':''} ${(k=='nis'&&ed)||mkz?'readonly':''} value="${esc(e[k])}"></div>`;
  const FSF=`${F('nis','NIS',1)}${F('nama','Nama santri',1)}${F('kelas','Kelas',1)}${F('wali','Wali kelas')}${F('hafizh','Muhafizh halqoh')}${F('musyrif','Musyrif kamar')}<datalist id="kl">${S.kelas.map(k=>`<option value="${esc(k)}">`).join('')}</datalist>`,
  BTN=`${ibs(ed?'save':'plus',ed?'Simpan perubahan santri':'Tambah santri')}${ed?ib('x','S.eS=null;render()','Batal ubah'):''}`;
- return pg('Data santri',`${ib('check','cpDraw()','Cek kecocokan akun dan santri')}`+(mkz?'':`${ib('down','tpl()','Unduh template')}<label class="ib cursor-pointer" title="Unggah template terisi" aria-label="Unggah template terisi">${ic('up')}<input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="upl(this.files[0])"></label>
- ${S.draft.length?ib('save','saveS()','Tambahkan '+draftBaru().length+' santri baru','p')+ib('x','S.draft=[];render()','Batalkan unggahan'):''}`))+(S.draft.length?'':cpBan())+
+ return pg('Data santri',mkz?'':`${ib('down','tpl()','Unduh template')}<label class="ib cursor-pointer" title="Unggah template terisi" aria-label="Unggah template terisi">${ic('up')}<input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="upl(this.files[0])"></label>
+ ${S.draft.length?ib('save','saveS()','Tambahkan '+draftBaru().length+' santri baru','p')+ib('x','S.draft=[];render()','Batalkan unggahan'):''}`)+
  (mkz?`<p class="mb-2 text-sm text-mute">Markaz ${esc(S.user.nama)}. Anda dapat mengganti wali kelas, muhafizh, dan musyrif santri di kelas markaz Anda. Pilih santri lalu klik Atur pengisi, atau klik ikon pensil untuk satu santri.</p>`:'')+(S.draft.length||ed||mkz?'':`<form class="card mb-3 grid gap-x-3 gap-y-0 sm:grid-cols-3 lg:grid-cols-[7rem_1fr_7rem_1fr_1fr_1fr_auto] items-end" onsubmit="return saveSt(event)">${FSF}<div class="flex gap-1.5 mt-2">${BTN}</div></form>`)+(ed?`<div id="ae" class="noprint" onclick="if(event.target===this){S.eS=null;render()}"><div class="card" role="dialog" aria-label="Ubah data santri"><h3 class="text-lg font-semibold leading-tight">Ubah santri: ${esc(e.nama)}</h3><form class="grid gap-x-3 gap-y-0 sm:grid-cols-2 items-end" style="overflow:auto" onsubmit="return saveSt(event)">${FSF}<div class="flex gap-1.5 mt-2 sm:col-span-2">${BTN}</div></form></div></div>`:'')+
- `<div class="card"><div class="flex flex-wrap items-center gap-2 mb-2"><input class="inp" style="max-width:16rem" placeholder="Cari nama, NIS, atau kelas" aria-label="Cari santri" value="${esc(S.qd||'')}" oninput="S.qd=this.value;S.lim=120;$('#tbs').innerHTML=rowsS();updDel()">${S.draft.length?'':`<select class="inp" style="max-width:10rem" aria-label="Filter kelas" onchange="S.fkS=this.value;S.lim=120;render()"><option value="">Semua kelas</option>${[...new Set(S.santri.map(x=>x.kelas))].sort((a,b)=>String(a).localeCompare(String(b),'id',{numeric:true})).map(k=>`<option ${S.fkS==k?'selected':''}>${esc(k)}</option>`).join('')}</select><select class="inp" style="max-width:15rem" aria-label="Filter pengisi" title="Tampilkan santri milik satu pengisi" onchange="S.fpS=this.value;S.lim=120;render()">${fpOpt()}</select>`}<span class="text-sm text-mute">${(S.fkS||S.fpS)&&!S.draft.length?visS().length+' dari ':''}${L.length} santri${S.draft.length?'. <b>Pratinjau unggahan, belum disimpan.</b> '+(S.draft.length-draftBaru().length)+' NIS sudah ada dan tidak akan menimpa data lama.':''}</span>${S.draft.length?'':`<span class="flex flex-wrap gap-1.5 ml-auto"><button type="button" class="tab" onclick="bmOpen()" title="Ubah wali kelas, muhafizh, dan musyrif untuk banyak santri sekaligus">Atur pengisi</button>${mkz?'':`<button type="button" id="delsel" class="tab d" onclick="delSel()" disabled>Hapus terpilih (0)</button>${S.fkS?`<button type="button" class="tab d" onclick="delKelas()">Hapus kelas ${esc(S.fkS)}</button>`:''}<button type="button" class="tab d" onclick="delAll()">Hapus semua</button>`}</span>`}</div>
+ `<div class="card"><div class="flex flex-wrap items-center gap-2 mb-2"><input class="inp" style="max-width:16rem" placeholder="Cari nama, NIS, atau kelas" aria-label="Cari santri" value="${esc(S.qd||'')}" oninput="S.qd=this.value;S.lim=120;$('#tbs').innerHTML=rowsS();updDel()">${S.draft.length?'':`<select class="inp" style="max-width:10rem" aria-label="Filter kelas" onchange="S.fkS=this.value;S.lim=120;render()"><option value="">Semua kelas</option>${[...new Set(S.santri.map(x=>x.kelas))].sort((a,b)=>String(a).localeCompare(String(b),'id',{numeric:true})).map(k=>`<option ${S.fkS==k?'selected':''}>${esc(k)}</option>`).join('')}</select>`}<span class="text-sm text-mute">${S.fkS&&!S.draft.length?visS().length+' dari ':''}${L.length} santri${S.draft.length?'. <b>Pratinjau unggahan, belum disimpan.</b> '+(S.draft.length-draftBaru().length)+' NIS sudah ada dan tidak akan menimpa data lama.':''}</span>${S.draft.length?'':`<span class="flex flex-wrap gap-1.5 ml-auto"><button type="button" class="tab" onclick="bmOpen()" title="Ubah wali kelas, muhafizh, dan musyrif untuk banyak santri sekaligus">Atur pengisi</button>${mkz?'':`<button type="button" id="delsel" class="tab d" onclick="delSel()" disabled>Hapus terpilih (0)</button>${S.fkS?`<button type="button" class="tab d" onclick="delKelas()">Hapus kelas ${esc(S.fkS)}</button>`:''}<button type="button" class="tab d" onclick="delAll()">Hapus semua</button>`}</span>`}</div>
  <div class="overflow-auto" style="max-height:calc(100vh - 15rem)"><table class="tb"><thead><tr>${S.draft.length?'':'<th style="width:2rem"><input type="checkbox" id="hdck" aria-label="Pilih semua yang tampil" onchange="selAllS(this.checked)"></th>'}${HEAD.map(h=>`<th>${h}</th>`).join('')}<th></th></tr></thead><tbody id="tbs">${rowsS()}</tbody></table></div></div>`}
 async function persistS(m){try{await api('saveSantri',S.user.tok,S.santri);refK();toast(m);render()}catch(x){toast(x.message||x)}}
 /* Muhafizh/musyrif yang dipasang ke santri harus punya peran untuk kelas santri itu, kalau tidak santri tidak muncul di akunnya */
 function needRoles(list){const add=[],miss=new Set();list.forEach(x=>NMK.forEach(k=>{if(k=='wali')return;const nm=x[k];if(!nm)return;const all=S.akun.concat(add);
-  if(all.some(z=>z.p==k&&nk(z.kelas)==nk(x.kelas)&&nk(z.nama)==nk(nm)))return;
+  if(all.some(z=>z.p==k&&String(z.kelas)==String(x.kelas)&&nk(z.nama)==nk(nm)))return;
   const b=all.find(z=>nk(z.nama)==nk(nm)&&z.pin);if(b)add.push({id:nid(add.length),p:k,kelas:x.kelas,nama:b.nama,username:b.username,pin:b.pin});else miss.add(nm)}));return{add,miss:[...miss]}}
 async function persistSA(m,list){const r=needRoles(list);
  try{if(r.add.length){const na=S.akun.concat(r.add);await api('saveAkun',S.user.tok,na);S.akun=na}
@@ -547,7 +510,7 @@ const nisSet=()=>new Set(S.santri.map(x=>String(x.nis).trim()));
 const draftBaru=()=>{const ada=nisSet(),seen=new Set();return S.draft.filter(x=>{const n=String(x.nis).trim();if(ada.has(n)||seen.has(n))return false;seen.add(n);return true})};
 async function saveS(){const baru=draftBaru(),lewat=S.draft.length-baru.length;
  if(!baru.length){S.draft=[];render();return toast('Tidak ada santri baru. '+lewat+' NIS sudah ada, data lama tidak diubah.')}
- try{const gab=[...S.santri,...baru],r=needRoles(baru);if(r.add.length){const na=S.akun.concat(r.add);await api('saveAkun',S.user.tok,na);S.akun=na}await api('saveSantri',S.user.tok,gab);S.santri=gab;S.draft=[];refK();toast(baru.length+' santri baru ditambahkan.'+(lewat?' '+lewat+' NIS sudah ada, data lama dibiarkan.':'')+(r.add.length?' '+r.add.length+' peran akun ditambahkan.':'')+(r.miss.length?' Cek kecocokan: '+r.miss.length+' nama belum punya akun.':''));render()}catch(x){toast(x.message||x)}}
+ try{const gab=[...S.santri,...baru];await api('saveSantri',S.user.tok,gab);S.santri=gab;S.draft=[];refK();toast(baru.length+' santri baru ditambahkan.'+(lewat?' '+lewat+' NIS sudah ada, data lama dibiarkan.':''));render()}catch(x){toast(x.message||x)}}
 const refK=()=>{S.kelas=[...new Set([...S.santri.map(x=>x.kelas),...S.akun.map(a=>a.kelas)])].filter(k=>k&&k!='-').sort()};
 
 /* ---------- Admin: akun pengisi ---------- */
@@ -592,7 +555,7 @@ async function amSave(){const m=S.am,ns=S.santri.map(x=>({...x}));ns.forEach(x=>
  const na0=S.akun.map(z=>({...z}));need.forEach((k,i)=>na0.push({id:nid(i),p:m.p,kelas:k,nama:m.nama,username:m.username,pin:m.pin}));
  const na=na0.filter(z=>!(z.kelas=='-'&&na0.some(y=>y!==z&&y.p==z.p&&nk(y.nama)==nk(z.nama)&&y.kelas!='-'))),chg=need.length||na.length!=S.akun.length;
  try{if(chg)await api('saveAkun',S.user.tok,na);await api('saveSantri',S.user.tok,ns);S.akun=na;S.santri=ns;refK();const n=m.sel.size,nm=m.nama;amClose();toast(n+' santri binaan '+nm+' tersimpan.');render()}catch(x){toast(x.message||x)}}
-document.addEventListener('keydown',e=>{if(e.key=='Escape'){if($('#bl'))belumClose();if($('#am'))amClose();if($('#bm'))bmClose();if($('#cp'))cpClose();if($('#ae')){S.edit=null;S.eS=null;render()}}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if($('#bl'))belumClose();if($('#am'))amClose();if($('#bm'))bmClose();if($('#ae')){S.edit=null;S.eS=null;render()}}});
 /* ---------- Gabungkan akun pengisi bernama sama ---------- */
 function mergeOne(g){const base=g.items.find(a=>a.pin);if(!base)return null;const keep=base.username,pin=base.pin,gone=g.us.filter(x=>nk(x.u)!=nk(keep)).map(x=>x.u);
  g.items.forEach(a=>{a.username=keep;a.pin=pin});const seen=new Set(),drop=new Set();g.items.forEach(a=>{const k=a.p+'|'+a.kelas;if(seen.has(k))drop.add(a.id);else seen.add(k)});
@@ -623,8 +586,8 @@ function aAkun(){const e=S.akun.find(a=>a.id==S.edit)||{p:'wali',kelas:'',nama:'
   <div><label class="l" for="ap_u">Username login</label><input id="ap_u" class="inp" required autocapitalize="none" value="${esc(e.username)}"></div>
   <div><label class="l" for="ap_pin">PIN</label><input id="ap_pin" class="inp" placeholder="${S.edit?'kosong = tidak diubah':''}" value="${esc(e.pin)}"></div>
   <div class="flex gap-1.5">${ibs(S.edit?'save':'plus',S.edit?'Simpan perubahan akun':'Tambah akun')}${S.edit?ib('x','S.edit=null;render()','Batal ubah'):''}</div>`;
- return '<div class="akp">'+pg('Akun pengisi',`${ib('down','tplA()','Unduh template akun')}<label class="ib cursor-pointer" title="Unggah template akun" aria-label="Unggah template akun">${ic('up')}<input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="uplA(this.files[0]);this.value=''"></label>${ib('sheet','exportA()','Ekspor akun ke Excel')}${ib('copy','copyAll()','Salin info login semua akun yang tampil')}${ib('wand','genAkun()','Buat akun dari nama di data santri (username dan PIN otomatis)')}${ib('check','cpDraw()','Cek kecocokan akun dan santri')}${S.user.p=='admin'?`<button type="button" class="tab" onclick="go('a_markaz')" title="Kelola akun markaz">Akun markaz</button>`:''}`)+
- cpBan()+`${S.user.p=='markaz'?`<p class="mb-2 text-sm text-mute">Markaz ${esc(S.user.nama)}. Anda mengatur akun pengisi untuk kelas: ${(S.user.kelas||[]).map(esc).join(', ')||'-'}.</p>`:''}${S.edit?'':`<form class="card mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 items-end" onsubmit="return saveA(event)">${FL}</form>`}${S.edit?`<div id="ae" class="noprint" onclick="if(event.target===this){S.edit=null;render()}"><div class="card" role="dialog" aria-label="Ubah akun pengisi"><div class="flex items-start justify-between gap-2"><h3 class="text-lg font-semibold leading-tight">Ubah akun: ${esc(e.nama)}</h3></div><form class="grid gap-2 sm:grid-cols-2 items-end" style="overflow:auto" onsubmit="return saveA(event)">${FL}</form></div></div>`:''}
+ return '<div class="akp">'+pg('Akun pengisi',`${ib('down','tplA()','Unduh template akun')}<label class="ib cursor-pointer" title="Unggah template akun" aria-label="Unggah template akun">${ic('up')}<input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="uplA(this.files[0]);this.value=''"></label>${ib('sheet','exportA()','Ekspor akun ke Excel')}${ib('copy','copyAll()','Salin info login semua akun yang tampil')}${ib('wand','genAkun()','Buat akun dari nama di data santri (username dan PIN otomatis)')}${S.user.p=='admin'?`<button type="button" class="tab" onclick="go('a_markaz')" title="Kelola akun markaz">Akun markaz</button>`:''}`)+
+ `${S.user.p=='markaz'?`<p class="mb-2 text-sm text-mute">Markaz ${esc(S.user.nama)}. Anda mengatur akun pengisi untuk kelas: ${(S.user.kelas||[]).map(esc).join(', ')||'-'}.</p>`:''}${S.edit?'':`<form class="card mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 items-end" onsubmit="return saveA(event)">${FL}</form>`}${S.edit?`<div id="ae" class="noprint" onclick="if(event.target===this){S.edit=null;render()}"><div class="card" role="dialog" aria-label="Ubah akun pengisi"><div class="flex items-start justify-between gap-2"><h3 class="text-lg font-semibold leading-tight">Ubah akun: ${esc(e.nama)}</h3></div><form class="grid gap-2 sm:grid-cols-2 items-end" style="overflow:auto" onsubmit="return saveA(event)">${FL}</form></div></div>`:''}
  <div class="card"><div class="flex flex-wrap items-center gap-2 mb-1"><label for="fp" class="text-sm">Tampilkan</label><select id="fp" class="inp" style="width:12rem" onchange="S.fp=this.value;render()"><option value="">Semua pihak</option>${KEYS.map(p=>`<option value="${p}" ${S.fp==p?'selected':''}>${PIHAK[p].n}</option>`).join('')}</select><input id="qa" type="search" class="inp" style="max-width:15rem" placeholder="Cari nama, username, atau kelas" aria-label="Cari akun pengisi" value="${esc(S.qa||'')}" oninput="S.qa=this.value;updA()"><span id="cnA" class="text-sm text-mute">${cntA(L)}</span>${(()=>{const n=groupA(S.akun).filter(g=>g.us.length>1).length;return n?`<button type="button" class="tab ml-auto" onclick="mergeAll()">Gabungkan nama sama (${n})</button>`:''})()}<span class="flex flex-wrap gap-1.5 ${groupA(S.akun).some(g=>g.us.length>1)?'':'ml-auto'}"><button type="button" id="delselA" class="tab d" onclick="delSelA()" ${S.selA.size?'':'disabled'}>Hapus terpilih (${S.selA.size})</button><button type="button" class="tab d" onclick="delAllA()" ${S.akun.length?'':'disabled'}>Hapus semua</button></span></div>
  <div class="overflow-auto" style="max-height:calc(100vh - 17rem)"><table class="tb"><thead><tr><th style="width:2rem"><input type="checkbox" id="hdckA" aria-label="Pilih semua yang tampil" onchange="selAllA(this.checked)" ${L.length&&L.every(g=>S.selA.has(g.id))?'checked':''}></th><th>Nama</th><th>Peran dan kelas</th><th>Username</th><th>PIN</th><th></th></tr></thead><tbody id="tba">
  ${trA(L)}</tbody></table></div></div>`+'</div>'}
@@ -713,37 +676,10 @@ function genAkun(){let n=0;const nw=[];S.santri.forEach(s=>KEYS.forEach(p=>{cons
  if(n)xl([AH].concat(rowsA(nw)),'Daftar_Akun_Baru.xlsx','Akun Baru').save();
  n?persistA(n+' akun dibuat. Daftar username dan PIN terunduh, simpan baik-baik.'):toast('Semua nama sudah punya akun.')}
 
-
-/* ---------- Cek kecocokan: santri yang tidak muncul di akun muhafizh/musyrif ---------- */
-function cekPeran(){const P=[],byN=new Map();S.akun.forEach(a=>{const k=nk(a.nama);if(!byN.has(k))byN.set(k,[]);byN.get(k).push(a)});
- S.santri.forEach(x=>['hafizh','musyrif'].forEach(q=>{const nm=x[q];if(!nm)return;const A=byN.get(nk(nm))||[];
-  if(!A.length){P.push({t:'nama',q,nm,x});return}
-  if(!A.some(a=>a.p==q&&nk(a.kelas)==nk(x.kelas))){const b=A.find(a=>a.pin);P.push({t:'kelas',q,nm,x,pin:b?b.pin:'',a:b||A[0]})}}));
- return P}
-const cpBan=()=>{const n=cekPeran().length;return n?`<div class="card mb-2 text-sm flex flex-wrap items-center gap-2" style="border-color:#b3392f"><span><b>${n} isian santri</b> tidak akan muncul di akun muhafizh atau musyrifnya karena nama atau peran kelasnya belum cocok.</span><button type="button" class="tab ml-auto" onclick="cpDraw()">Cek dan perbaiki</button></div>`:''};
-function cpClose(){const o=$('#cp');if(o)o.remove()}
-function cpDraw(){let o=$('#cp');if(!o){o=document.createElement('div');o.id='cp';o.className='noprint';o.onclick=e=>{if(e.target===o)cpClose()};document.body.appendChild(o)}
- const G=new Map();cekPeran().forEach(p=>{const k=p.t+'|'+p.q+'|'+nk(p.nm)+'|'+nk(p.x.kelas);if(!G.has(k))G.set(k,{...p,n:0});G.get(k).n++});
- const L=[...G.values()].sort((a,b)=>nk(a.nm).localeCompare(nk(b.nm))),fx=L.filter(g=>g.t=='kelas'&&g.pin).length,
-  dup=groupA(S.akun).filter(g=>g.us.length>1),
-  tw=[...new Set(S.santri.map(x=>x.kelas))].filter(k=>k&&!S.akun.some(a=>a.p=='wali'&&nk(a.kelas)==nk(k)));
- const why=g=>g.t=='nama'?'Tidak ada akun dengan nama persis seperti ini. Samakan ejaan dan gelar di Data santri dengan nama akun, atau buat akunnya.':g.pin?'Akun ada, tetapi belum punya peran di kelas ini. Bisa diperbaiki otomatis.':'Akun ada, tetapi belum punya peran di kelas ini dan PIN-nya belum terbaca. Klik Reset PIN untuk akun ini, lalu buka cek ini lagi.';
- o.innerHTML=`<div class="card" role="dialog" aria-label="Cek kecocokan akun dan santri"><div class="flex items-start justify-between gap-2"><div><h3 class="text-lg font-semibold leading-tight">Cek kecocokan akun dan santri</h3><p class="text-sm text-mute">${L.length?L.length+' kelompok masalah membuat santri tidak muncul di akun pengisinya.':'Semua muhafizh dan musyrif di data santri sudah punya peran di kelas santrinya.'}</p></div>${ib('x','cpClose()','Tutup')}</div>
- <div style="overflow:auto;flex:1">${L.map(g=>`<div class="item" style="display:block;border-bottom:1px solid var(--line)"><b>${esc(g.nm)}</b> <small class="text-mute">${PIHAK[g.q].n}, kelas ${esc(g.x.kelas)}, ${g.n} santri</small><br><small>${why(g)}</small></div>`).join('')}
- ${dup.length?`<div class="item" style="display:block;border-bottom:1px solid var(--line)"><b>Nama sama, username berbeda:</b> ${dup.map(g=>esc(g.nama)).join(', ')}<br><small>Perannya terbagi ke beberapa username, jadi saat login hanya sebagian santri yang tampil. Gunakan tombol Gabungkan nama sama di menu Akun pengisi.</small></div>`:''}
- ${tw.length?`<div class="item" style="display:block"><b>Kelas tanpa akun wali kelas:</b> ${tw.map(esc).join(', ')}</div>`:''}</div>
- <p class="text-xs text-mute">Setelah diperbaiki, pengisi yang sedang login perlu Keluar lalu masuk lagi agar peran barunya terbaca.</p>
- <div class="flex justify-end gap-1.5"><button type="button" class="tab" onclick="cpClose()">Tutup</button><button type="button" class="tab act" onclick="fixPeran()" ${fx?'':'disabled'}>Perbaiki otomatis (${fx})</button></div></div>`}
-async function fixPeran(){const na=S.akun.map(z=>({...z})),seen=new Set();let n=0;
- cekPeran().filter(p=>p.t=='kelas'&&p.pin).forEach((p,i)=>{const k=p.q+'|'+nk(p.x.kelas)+'|'+nk(p.nm);if(seen.has(k))return;seen.add(k);na.push({id:nid('f'+i),p:p.q,kelas:p.x.kelas,nama:p.a.nama,username:p.a.username,pin:p.pin});n++});
- if(!n)return toast('Tidak ada yang bisa diperbaiki otomatis.');
- const nb=na.filter(z=>!(z.kelas=='-'&&na.some(y=>y!==z&&y.p==z.p&&nk(y.nama)==nk(z.nama)&&y.kelas!='-')));
- try{await api('saveAkun',S.user.tok,nb);S.akun=nb;refK();toast(n+' peran kelas ditambahkan. Minta pengisi keluar lalu masuk lagi.');render();cpDraw()}catch(x){toast(x.message||x)}}
-
 /* ---------- Admin: identitas dan cetak ---------- */
 const semN=v=>{v=String(v||'').trim().toLowerCase();return v=='2'||v=='genap'?'Genap':'Gasal'};
 /* Identitas per wali kelas (diisi wali di menu Identitas). Server boleh mengirim d.cfgs berupa objek {username atau nama: cfg} atau larik [{nama,username,cfg}]. */
-async function loadCfgs(){try{const d=await api('cfgSemua',S.user.tok);cfgW(d)}catch(e){S.cfgW=S.cfgW||{}}if(S.user&&(S.view=='lihat'||S.view=='print'||S.view=='home'))render()}
+async function loadCfgs(){try{const d=await api('cfgSemua',S.user.tok);cfgW(d)}catch(e){S.cfgW=S.cfgW||{}}if(S.user&&(S.view=='lihat'||S.view=='print'))render()}
 function cfgW(d){const m={},src=d&&(d.cfgs||d.cfg_wali),put=(k,c)=>{if(k&&c&&typeof c=='object'&&Object.keys(c).length)m[nk(k)]=c};
  if(Array.isArray(src)){src.forEach(x=>{put(x.username,x.cfg);put(x.nama,x.cfg)})}else if(src&&typeof src=='object'){Object.keys(src).forEach(k=>put(k,src[k]))}S.cfgW=m}
 const cfgFor=s=>{const adm=S.user&&(S.user.p=='admin'||S.user.p=='markaz');if(!adm&&S.user&&S.user.roles&&rl(s).includes('wali'))return CF();
@@ -759,7 +695,7 @@ async function saveC(e){e.preventDefault();const c={};['nama','markaz','alamat',
  try{await api('saveCfg',S.user.tok,c);S.cfg=c;toast('Identitas tersimpan.');render()}catch(x){toast(x.message||x)}return false}
 async function resetC(){if(!confirm('Kembalikan identitas akun Anda ke pengaturan admin?'))return;try{await api('saveCfg',S.user.tok,{});S.cfgS={};toast('Kembali ke pengaturan admin.');render()}catch(x){toast(x.message||x)}}
 /* ---------- Cetak (Times New Roman) ---------- */
-const bolehCetak=n=>{const x=S.santri.find(z=>z.nis==n);return !!x&&(S.user.p=='admin'||S.user.p=='markaz'||(S.user.p=='wali'&&inW(x.kelas)))};
+const bolehCetak=n=>{const x=S.santri.find(z=>z.nis==n);return !!x&&(S.user.p=='admin'||S.user.p=='markaz'||(S.user.p=='wali'&&wKelas().includes(x.kelas)))};
 function goPrint(l,b){if(S.user.p=='admin'||S.user.p=='markaz'){const ks=l.map(n=>(S.santri.find(x=>x.nis==n)||{}).kelas);return lhMuat(ks).then(()=>goPrint0(l,b))}return goPrint0(l,b)}
 function goPrint0(l,b){if(S.user.p!='wali'&&S.user.p!='admin'&&S.user.p!='markaz')return toast('Cetak hanya untuk wali kelas.');l=l.filter(bolehCetak);if(!l.length)return toast('Cetak hanya untuk santri di kelas yang Anda walikan.');S.pr=l;S.back=b;S.view='print';render();scrollTo(0,0)}
 /* ---------- Lihat portofolio (tanpa cetak) untuk muhafizh dan musyrif ---------- */
