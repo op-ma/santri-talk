@@ -374,15 +374,24 @@ function vHome(){return S.user.p=='admin'?hAdmin():S.user.p=='markaz'?hMarkaz():
 /* Beranda dikelompokkan per markaz menurut isian Markaz di Identitas wali kelas tiap kelas */
 const kSort=a=>a.sort((x,y)=>String(x).localeCompare(String(y),'id',{numeric:true}));
 const kMarkaz=k=>{const s=S.santri.find(x=>x.kelas==k);return s?String(cfgFor(s).markaz||'').trim():''};
-const mkLbl=v=>/^markaz\b/i.test(v)?v:'Markaz '+v;
-function hmGrp(L=S.santri){const m=new Map();kSort([...new Set(L.map(x=>x.kelas))]).forEach(k=>{const v=kMarkaz(k),id=nk(v)||'__none';if(!m.has(id))m.set(id,{id,nama:v?mkLbl(v):'Markaz belum diisi',ks:[]});m.get(id).ks.push(k)});
+const mkLbl=v=>v.replace(/^markaz\s+/i,'');
+function hmGrp(L=S.santri){const m=new Map();kSort([...new Set(L.map(x=>x.kelas))]).forEach(k=>{const v=kMarkaz(k),id=nk(v)||'__none';if(!m.has(id))m.set(id,{id,nama:v?mkLbl(v):'Belum diisi',ks:[]});m.get(id).ks.push(k)});
  return[...m.values()].sort((a,b)=>a.id=='__none'?1:b.id=='__none'?-1:a.nama.localeCompare(b.nama,'id'))}
 const nSk=L=>S.santri.filter(x=>L.includes(x.kelas)).length,totK=(R,L,p)=>L.reduce((s,k)=>s+((R[k]||{})[p]||0),0);
-/* Tabel keterisian per kelas, dipisah per markaz dengan baris subtotal */
-function kTbl(G,R){const one=G.length==1&&G[0].id=='__none';
- return `<table class="tb"><thead><tr><th>Kelas</th><th>Santri</th>${KEYS.map(p=>`<th>${PIHAK[p].n}</th>`).join('')}</tr></thead><tbody>${G.map(g=>{const n=nSk(g.ks);
-  return (one?'':`<tr><td style="background:color-mix(in srgb,var(--gold) 16%,transparent);border-top:2px solid var(--gold)"><b>${esc(g.nama)}</b><div class="text-xs text-mute">${g.ks.length} kelas</div></td><td style="background:color-mix(in srgb,var(--gold) 16%,transparent);border-top:2px solid var(--gold)"><b>${n}</b></td>${KEYS.map(p=>`<td style="min-width:9rem;background:color-mix(in srgb,var(--gold) 16%,transparent);border-top:2px solid var(--gold)">${bar(totK(R,g.ks,p),n)}</td>`).join('')}</tr>`)+
-  g.ks.map(k=>{const r=R[k]||{},m=S.santri.filter(x=>x.kelas==k).length;return `<tr><td${one?'':' style="padding-left:1.4rem"'}>${esc(k)}</td><td>${m}</td>${KEYS.map(p=>`<td style="min-width:9rem">${bar(r[p]||0,m)}</td>`).join('')}</tr>`}).join('')}).join('')||'<tr><td colspan="5" class="text-mute">Belum ada data santri.</td></tr>'}</tbody></table>`}
+/* Tabel keterisian per kelas: kolom Markaz setelah jumlah santri; klik judul kolom untuk mengurutkan */
+function kSortBy(k){const o=S.kso||{k:'markaz',d:1};S.kso=o.k==k?{k,d:-o.d}:{k,d:(k=='kelas'||k=='markaz')?1:-1};render()}
+function kTbl(G,R){const o=S.kso||{k:'markaz',d:1},cs=KEYS.length+3,cmp=(a,b)=>String(a).localeCompare(String(b),'id',{numeric:true});
+ let rows=G.flatMap((g,gi)=>g.ks.map(k=>{const r=R[k]||{},m=S.santri.filter(x=>x.kelas==k).length,pc={};KEYS.forEach(p=>pc[p]=m?(r[p]||0)/m:0);return{k,m,r,g,gi,pc}}));
+ if(o.k=='markaz')rows.sort((a,b)=>(a.gi-b.gi)*o.d||cmp(a.k,b.k));
+ else if(o.k=='kelas')rows.sort((a,b)=>cmp(a.k,b.k)*o.d);
+ else if(o.k=='santri')rows.sort((a,b)=>(a.m-b.m)*o.d||cmp(a.k,b.k));
+ else rows.sort((a,b)=>(a.pc[o.k]-b.pc[o.k])*o.d||cmp(a.k,b.k));
+ const grp=o.k=='markaz',span={};if(grp)rows.forEach(x=>span[x.g.id]=(span[x.g.id]||0)+1);
+ const th=(k,t)=>`<th aria-sort="${o.k==k?(o.d>0?'ascending':'descending'):'none'}"><button type="button" class="lnk font-bold" style="white-space:nowrap" onclick="kSortBy('${k}')" title="Urutkan menurut ${t}">${t} <span style="color:var(--gold)">${o.k==k?(o.d>0?'&#9650;':'&#9660;'):'<span style="opacity:.35">&#8693;</span>'}</span></button></th>`;
+ const mc=g=>`style="${grp?'vertical-align:middle;':''}${g.id=='__none'?'color:var(--mute);font-style:italic':'font-weight:600'}"`;
+ const seen=new Set();
+ return `<table class="tb"><thead><tr>${th('kelas','Kelas')}${th('santri','Santri')}${th('markaz','Markaz')}${KEYS.map(p=>th(p,PIHAK[p].n)).join('')}</tr></thead><tbody>${rows.map(x=>{const first=!seen.has(x.g.id);seen.add(x.g.id);
+  return `<tr${grp&&first?' style="border-top:2px solid var(--gold)"':''}><td>${esc(x.k)}</td><td>${x.m}</td>${!grp?`<td ${mc(x.g)}>${esc(x.g.nama)}</td>`:first?`<td rowspan="${span[x.g.id]}" ${mc(x.g)}>${esc(x.g.nama)}</td>`:''}${KEYS.map(p=>`<td style="min-width:9rem">${bar(x.r[p]||0,x.m)}</td>`).join('')}</tr>`}).join('')||`<tr><td colspan="${cs}" class="text-mute">Belum ada data santri.</td></tr>`}</tbody></table>`}
 function hAdmin(){const R=rekapOf(),G=hmGrp();if(S.hm&&!G.some(g=>g.id==S.hm))S.hm='';
  const g0=G.find(g=>g.id==S.hm),GV=g0?[g0]:G,ks=GV.flatMap(g=>g.ks),SS=S.santri.filter(x=>ks.includes(x.kelas)),
  AK=g0?S.akun.filter(a=>ks.some(k=>nk(k)==nk(a.kelas))):S.akun,orang=new Set(AK.map(a=>nk(a.username||a.nama))).size,
@@ -390,7 +399,7 @@ function hAdmin(){const R=rekapOf(),G=hmGrp();if(S.hm&&!G.some(g=>g.id==S.hm))S.
  sel=ada?`<select class="inp" style="width:auto" aria-label="Pilih markaz" onchange="S.hm=this.value;render()"><option value="">Semua markaz</option>${G.map(g=>`<option value="${esc(g.id)}" ${S.hm==g.id?'selected':''}>${esc(g.nama)}</option>`).join('')}</select>`:'';
  const cards=ada&&!g0?`<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-2 mb-3">${G.map(g=>{const n=nSk(g.ks);return `<button type="button" class="card text-left w-full" style="cursor:pointer" onclick="S.hm='${esc(g.id)}';render()" title="Klik untuk menampilkan markaz ini saja"><div class="flex items-baseline justify-between gap-2"><b style="color:var(--em)">${esc(g.nama)}</b><span class="text-sm text-mute">${g.ks.length} kelas, ${n} santri</span></div><div class="text-xs text-mute mb-1">${g.ks.map(esc).join(', ')}</div><div class="grid grid-cols-3 gap-2">${KEYS.map(p=>`<div><div class="text-xs">${PIHAK[p].n}</div>${bar(totK(R,g.ks,p),n)}</div>`).join('')}</div></button>`}).join('')}</div>`:'';
  return pg('Beranda',sel)+`<p class="mb-3">Ringkasan ${g0?'<b>'+esc(g0.nama)+'</b>, ':''}${esc(S.cfg.nama)}, semester ${semN(S.cfg.sem)} tahun ajaran ${esc(S.cfg.ta)}.${g0?` <button type="button" class="lnk text-sm" style="color:var(--em)" onclick="S.hm='';render()">Tampilkan semua markaz</button>`:''}</p>
- ${G.some(g=>g.id=='__none')&&ada&&!g0?'<p class="mb-2 text-xs text-mute">"Markaz belum diisi": kelas yang wali kelasnya belum mengisi Markaz di menu Identitas dan titimangsa.</p>':''}${cards}
+ ${G.some(g=>g.id=='__none')&&ada&&!g0?'<p class="mb-2 text-xs text-mute">"Belum diisi": kelas yang wali kelasnya belum mengisi Markaz di menu Identitas dan titimangsa.</p>':''}${cards}
  <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3">${stat('Santri',SS.length)}${stat('Kelas',ks.length)}${stat('Pengisi',orang,'<div class="text-xs text-mute">orang dengan username berbeda</div>')}${stat('Akun peran',AK.length,'<div class="text-xs text-mute">'+KEYS.map(p=>PIHAK[p].n+' '+AK.filter(a=>a.p==p).length).join(', ')+'</div>')}</div>
  <div class="card mb-3"><h3 class="font-semibold mb-2">Keterisian ${g0?esc(g0.nama):'seluruh kelas'}</h3><div class="grid sm:grid-cols-3 gap-4">${KEYS.map(p=>`<div><div class="text-sm">${PIHAK[p].n}</div>${bar(totK(R,ks,p),SS.length)}</div>`).join('')}</div></div>
  <div class="card overflow-auto"><h3 class="font-semibold mb-2">Keterisian per kelas${ada&&!g0?', dipisah per markaz':''}</h3>${kTbl(GV,R)}</div>`}
