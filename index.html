@@ -197,7 +197,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden
 function theme(){const d=document.documentElement.classList.toggle('dark');try{localStorage.setItem('st_theme',d?'d':'l')}catch(e){}}
 function logout(){
  if(S.af)flushF();
- Object.assign(S,{eK:{},eP:null,eOk:0,mkF:false,mkE:false,cfgS:{},user:null,view:'login',adm:false,sel:null,q:'',qd:'',fp:'',draft:[],edit:null,eS:null,pr:[],santri:[],entri:{},akun:[]});
+ Object.assign(S,{mk:null,mkL:0,hm:'',eK:{},eP:null,eOk:0,mkF:false,mkE:false,cfgS:{},user:null,view:'login',adm:false,sel:null,q:'',qd:'',fp:'',draft:[],edit:null,eS:null,pr:[],santri:[],entri:{},akun:[]});
  render();scrollTo(0,0);
  api('getInit').then(i=>{S.cfg=i.cfg;S.kelas=i.kelas;if(!S.user)render()}).catch(()=>{})}
 const chip=()=>`<span class="flex items-center gap-1.5 max-w-[16rem] sm:max-w-xs" title="Pengguna yang sedang masuk"><span style="color:var(--em)">${ic('user')}</span><span class="leading-tight min-w-0 text-right"><span class="block font-semibold truncate">${esc(S.user.nama||'Admin')}</span><span class="block text-xs text-mute truncate">${S.user.p=='admin'?'Administrator':S.user.p=='markaz'?'Akun markaz':esc((S.user.ps||[S.user.p]).map(q=>PIHAK[q].n).join(', '))}</span></span></span>`;
@@ -334,7 +334,7 @@ function hMarkaz(){const u=S.user,G=groupA(S.akun);
 function hMkProg(){if(S.mkF)return '<div class="card mt-3 text-sm text-mute">Progres pengisian belum bisa ditampilkan karena server belum mengirim data isian untuk akun markaz.</div>';
  const R=rekapOf(),ks=[...new Set(S.santri.map(x=>x.kelas))].sort((a,b)=>String(a).localeCompare(String(b),'id',{numeric:true})),tot=p=>ks.reduce((n,k)=>n+((R[k]||{})[p]||0),0);
  return `<div class="card mt-3"><h3 class="font-semibold mb-2">Keterisian seluruh kelas markaz</h3><div class="grid sm:grid-cols-3 gap-4">${KEYS.map(p=>`<div><div class="text-sm">${PIHAK[p].n}</div>${bar(tot(p),S.santri.length)}</div>`).join('')}</div></div>
- <div class="card mt-3 overflow-auto"><h3 class="font-semibold mb-2">Keterisian per kelas</h3><table class="tb"><thead><tr><th>Kelas</th><th>Santri</th>${KEYS.map(p=>`<th>${PIHAK[p].n}</th>`).join('')}</tr></thead><tbody>${ks.map(k=>{const r=R[k]||{},n=S.santri.filter(x=>x.kelas==k).length;return `<tr><td>${esc(k)}</td><td>${n}</td>${KEYS.map(p=>`<td style="min-width:9rem">${bar(r[p]||0,n)}</td>`).join('')}</tr>`}).join('')||'<tr><td colspan="5" class="text-mute">Belum ada data santri.</td></tr>'}</tbody></table></div>`}
+ <div class="card mt-3 overflow-auto"><h3 class="font-semibold mb-2">Keterisian per kelas</h3>${kTbl(hmGrp(),R)}</div>`}
 /* Isian admin dan markaz dimuat per kelas lewat getData(token, kelas), lalu digabung ke S.entri */
 const jp=v=>{if(typeof v!='string')return v;try{return JSON.parse(v)}catch(e){return v}};
 function normEntri(e){e=jp(e);const o={};if(!e)return o;
@@ -350,7 +350,7 @@ function lhMuat(ks){S.eK=S.eK||{};const need=[...new Set(ks)].filter(k=>k&&!S.eK
   if(S.user&&S.user.p=='markaz')S.mkF=!S.mkE&&!S.eOk;if(S.user&&(S.view=='lihat'||S.view=='home'))render()});
  return S.eP}
 function mkEntri(){if(!S.user||S.user.p!='markaz'||S.mkE)return;lhMuat(S.santri.map(x=>x.kelas))}
-async function mkLoad(){try{S.mk=await api('markazList',S.user.tok)||[]}catch(x){S.mk=[];toast(x.message||x)}if(S.view=='a_markaz')render()}
+async function mkLoad(){try{S.mk=await api('markazList',S.user.tok)||[]}catch(x){S.mk=[];if(S.view=='a_markaz')toast(x.message||x)}if(S.view=='a_markaz'||S.view=='home')render()}
 function mkTxt(m){return `*Santri Talk, ${S.cfg.nama||''}*\nAkun Markaz ${m.nama}\nKelas: ${(m.kelas||[]).join(', ')}\n\nUsername: ${m.username}\nPIN: ${m.pin}\n\nMasuk lewat: ${LINK()}\nKetik username dan PIN di atas.`}
 function aMarkaz(){if(!S.mk)return pg('Akun markaz')+'<div class="card text-mute">Memuat...</div>';
  const ed=S.mkEdit,e=ed&&ed!='new'?S.mk.find(x=>x.id==ed)||{}:{},ks=[...(S.kelas||[])].sort((a,b)=>String(a).localeCompare(String(b),'id',{numeric:true})),k0=new Set(e.kelas||[]);
@@ -371,13 +371,29 @@ function mkDel(id){const m=S.mk.find(x=>x.id==id);if(!m||!confirm('Hapus akun ma
 async function mkReset(id){const m=S.mk.find(x=>x.id==id);if(!m||!confirm('Reset PIN '+m.nama+'?'))return;const np=rp();m.pin=np;await mkSend(S.mk,'PIN baru: '+np+(await clip(mkTxt(m))?'. Info login disalin.':''))}
 async function mkCopy(id){const m=S.mk.find(x=>x.id==id);if(!m)return;if(!m.pin)return toast('PIN belum terbaca. Klik Reset PIN.');toast(await clip(mkTxt(m))?'Info login disalin.':'Gagal menyalin.')}
 function vHome(){return S.user.p=='admin'?hAdmin():S.user.p=='markaz'?hMarkaz():hUser()}
-function hAdmin(){const R=rekapOf(),ks=[...new Set(S.santri.map(x=>x.kelas))].sort((a,b)=>String(a).localeCompare(String(b),'id',{numeric:true})),
- orang=new Set(S.akun.map(a=>nk(a.username||a.nama))).size,tot=p=>ks.reduce((s,k)=>s+((R[k]||{})[p]||0),0);
- return pg('Beranda')+`<p class="mb-3">Ringkasan ${esc(S.cfg.nama)}, semester ${semN(S.cfg.sem)} tahun ajaran ${esc(S.cfg.ta)}.</p>
- <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3">${stat('Santri',S.santri.length)}${stat('Kelas',ks.length)}${stat('Pengisi',orang,'<div class="text-xs text-mute">orang dengan username berbeda</div>')}${stat('Akun peran',S.akun.length,'<div class="text-xs text-mute">'+KEYS.map(p=>PIHAK[p].n+' '+S.akun.filter(a=>a.p==p).length).join(', ')+'</div>')}</div>
- <div class="card mb-3"><h3 class="font-semibold mb-2">Keterisian seluruh kelas</h3><div class="grid sm:grid-cols-3 gap-4">${KEYS.map(p=>`<div><div class="text-sm">${PIHAK[p].n}</div>${bar(tot(p),S.santri.length)}</div>`).join('')}</div></div>
- <div class="card overflow-auto"><h3 class="font-semibold mb-2">Keterisian per kelas</h3><table class="tb"><thead><tr><th>Kelas</th><th>Santri</th>${KEYS.map(p=>`<th>${PIHAK[p].n}</th>`).join('')}</tr></thead><tbody>
- ${ks.map(k=>{const r=R[k]||{santri:0},n=S.santri.filter(x=>x.kelas==k).length;return `<tr><td>${esc(k)}</td><td>${n}</td>${KEYS.map(p=>`<td style="min-width:9rem">${bar(r[p]||0,n)}</td>`).join('')}</tr>`}).join('')||'<tr><td colspan="5" class="text-mute">Belum ada data santri.</td></tr>'}</tbody></table></div>`}
+/* Beranda dikelompokkan per markaz menurut isian Markaz di Identitas wali kelas tiap kelas */
+const kSort=a=>a.sort((x,y)=>String(x).localeCompare(String(y),'id',{numeric:true}));
+const kMarkaz=k=>{const s=S.santri.find(x=>x.kelas==k);return s?String(cfgFor(s).markaz||'').trim():''};
+const mkLbl=v=>/^markaz\b/i.test(v)?v:'Markaz '+v;
+function hmGrp(L=S.santri){const m=new Map();kSort([...new Set(L.map(x=>x.kelas))]).forEach(k=>{const v=kMarkaz(k),id=nk(v)||'__none';if(!m.has(id))m.set(id,{id,nama:v?mkLbl(v):'Markaz belum diisi',ks:[]});m.get(id).ks.push(k)});
+ return[...m.values()].sort((a,b)=>a.id=='__none'?1:b.id=='__none'?-1:a.nama.localeCompare(b.nama,'id'))}
+const nSk=L=>S.santri.filter(x=>L.includes(x.kelas)).length,totK=(R,L,p)=>L.reduce((s,k)=>s+((R[k]||{})[p]||0),0);
+/* Tabel keterisian per kelas, dipisah per markaz dengan baris subtotal */
+function kTbl(G,R){const one=G.length==1&&G[0].id=='__none';
+ return `<table class="tb"><thead><tr><th>Kelas</th><th>Santri</th>${KEYS.map(p=>`<th>${PIHAK[p].n}</th>`).join('')}</tr></thead><tbody>${G.map(g=>{const n=nSk(g.ks);
+  return (one?'':`<tr><td style="background:color-mix(in srgb,var(--gold) 16%,transparent);border-top:2px solid var(--gold)"><b>${esc(g.nama)}</b><div class="text-xs text-mute">${g.ks.length} kelas</div></td><td style="background:color-mix(in srgb,var(--gold) 16%,transparent);border-top:2px solid var(--gold)"><b>${n}</b></td>${KEYS.map(p=>`<td style="min-width:9rem;background:color-mix(in srgb,var(--gold) 16%,transparent);border-top:2px solid var(--gold)">${bar(totK(R,g.ks,p),n)}</td>`).join('')}</tr>`)+
+  g.ks.map(k=>{const r=R[k]||{},m=S.santri.filter(x=>x.kelas==k).length;return `<tr><td${one?'':' style="padding-left:1.4rem"'}>${esc(k)}</td><td>${m}</td>${KEYS.map(p=>`<td style="min-width:9rem">${bar(r[p]||0,m)}</td>`).join('')}</tr>`}).join('')}).join('')||'<tr><td colspan="5" class="text-mute">Belum ada data santri.</td></tr>'}</tbody></table>`}
+function hAdmin(){const R=rekapOf(),G=hmGrp();if(S.hm&&!G.some(g=>g.id==S.hm))S.hm='';
+ const g0=G.find(g=>g.id==S.hm),GV=g0?[g0]:G,ks=GV.flatMap(g=>g.ks),SS=S.santri.filter(x=>ks.includes(x.kelas)),
+ AK=g0?S.akun.filter(a=>ks.some(k=>nk(k)==nk(a.kelas))):S.akun,orang=new Set(AK.map(a=>nk(a.username||a.nama))).size,
+ ada=G.length>1||(G[0]&&G[0].id!='__none'),
+ sel=ada?`<select class="inp" style="width:auto" aria-label="Pilih markaz" onchange="S.hm=this.value;render()"><option value="">Semua markaz</option>${G.map(g=>`<option value="${esc(g.id)}" ${S.hm==g.id?'selected':''}>${esc(g.nama)}</option>`).join('')}</select>`:'';
+ const cards=ada&&!g0?`<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-2 mb-3">${G.map(g=>{const n=nSk(g.ks);return `<button type="button" class="card text-left w-full" style="cursor:pointer" onclick="S.hm='${esc(g.id)}';render()" title="Klik untuk menampilkan markaz ini saja"><div class="flex items-baseline justify-between gap-2"><b style="color:var(--em)">${esc(g.nama)}</b><span class="text-sm text-mute">${g.ks.length} kelas, ${n} santri</span></div><div class="text-xs text-mute mb-1">${g.ks.map(esc).join(', ')}</div><div class="grid grid-cols-3 gap-2">${KEYS.map(p=>`<div><div class="text-xs">${PIHAK[p].n}</div>${bar(totK(R,g.ks,p),n)}</div>`).join('')}</div></button>`}).join('')}</div>`:'';
+ return pg('Beranda',sel)+`<p class="mb-3">Ringkasan ${g0?'<b>'+esc(g0.nama)+'</b>, ':''}${esc(S.cfg.nama)}, semester ${semN(S.cfg.sem)} tahun ajaran ${esc(S.cfg.ta)}.${g0?` <button type="button" class="lnk text-sm" style="color:var(--em)" onclick="S.hm='';render()">Tampilkan semua markaz</button>`:''}</p>
+ ${G.some(g=>g.id=='__none')&&ada&&!g0?'<p class="mb-2 text-xs text-mute">"Markaz belum diisi": kelas yang wali kelasnya belum mengisi Markaz di menu Identitas dan titimangsa.</p>':''}${cards}
+ <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3">${stat('Santri',SS.length)}${stat('Kelas',ks.length)}${stat('Pengisi',orang,'<div class="text-xs text-mute">orang dengan username berbeda</div>')}${stat('Akun peran',AK.length,'<div class="text-xs text-mute">'+KEYS.map(p=>PIHAK[p].n+' '+AK.filter(a=>a.p==p).length).join(', ')+'</div>')}</div>
+ <div class="card mb-3"><h3 class="font-semibold mb-2">Keterisian ${g0?esc(g0.nama):'seluruh kelas'}</h3><div class="grid sm:grid-cols-3 gap-4">${KEYS.map(p=>`<div><div class="text-sm">${PIHAK[p].n}</div>${bar(totK(R,ks,p),SS.length)}</div>`).join('')}</div></div>
+ <div class="card overflow-auto"><h3 class="font-semibold mb-2">Keterisian per kelas${ada&&!g0?', dipisah per markaz':''}</h3>${kTbl(GV,R)}</div>`}
 function hUser(){const u=S.user,ps=u.ps,prog=q=>{const T=S.santri.filter(x=>rl(x).includes(q));return{T,t:T.length,n:T.filter(x=>fl(x.nis,q)).length}},
  L=wL();
  return pg('Beranda')+`<div class="card mb-3"><div class="text-lg font-semibold">Assalamu'alaikum, ${esc(u.nama)}</div><div class="flex flex-wrap gap-1.5 mt-1">${u.roles.map(r=>`<span class="px-2 rounded-lg text-sm" style="border:1px solid var(--gold)">${PIHAK[r.p].n} ${esc(r.k)}</span>`).join('')}</div></div>
@@ -718,7 +734,7 @@ async function fixPeran(){const na=S.akun.map(z=>({...z})),seen=new Set();let n=
 /* ---------- Admin: identitas dan cetak ---------- */
 const semN=v=>{v=String(v||'').trim().toLowerCase();return v=='2'||v=='genap'?'Genap':'Gasal'};
 /* Identitas per wali kelas (diisi wali di menu Identitas). Server boleh mengirim d.cfgs berupa objek {username atau nama: cfg} atau larik [{nama,username,cfg}]. */
-async function loadCfgs(){try{const d=await api('cfgSemua',S.user.tok);cfgW(d)}catch(e){S.cfgW=S.cfgW||{}}if(S.user&&(S.view=='lihat'||S.view=='print'))render()}
+async function loadCfgs(){try{const d=await api('cfgSemua',S.user.tok);cfgW(d)}catch(e){S.cfgW=S.cfgW||{}}if(S.user&&(S.view=='lihat'||S.view=='print'||S.view=='home'))render()}
 function cfgW(d){const m={},src=d&&(d.cfgs||d.cfg_wali),put=(k,c)=>{if(k&&c&&typeof c=='object'&&Object.keys(c).length)m[nk(k)]=c};
  if(Array.isArray(src)){src.forEach(x=>{put(x.username,x.cfg);put(x.nama,x.cfg)})}else if(src&&typeof src=='object'){Object.keys(src).forEach(k=>put(k,src[k]))}S.cfgW=m}
 const cfgFor=s=>{const adm=S.user&&(S.user.p=='admin'||S.user.p=='markaz');if(!adm&&S.user&&S.user.roles&&rl(s).includes('wali'))return CF();
